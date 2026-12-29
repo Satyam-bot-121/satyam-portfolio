@@ -546,6 +546,35 @@ body {
 }
 
 /* Video Horizontal Slider Carousel */
+.tier-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+}
+
+.tier-slider-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.tier-slider-block__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tier-slider-block__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
 .carousel-wrap {
   position: relative;
 }

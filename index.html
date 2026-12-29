@@ -161,15 +161,67 @@
           </button>
         </div>
 
-        <!-- Video Slider -->
-        <div class="carousel-wrap">
-          <button type="button" class="carousel-arrow carousel-arrow--prev" id="carouselPrev" aria-label="Previous reels">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-          </button>
-          <div class="video-grid" id="videoGrid"></div>
-          <button type="button" class="carousel-arrow carousel-arrow--next" id="carouselNext" aria-label="Next reels">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
+        <!-- Three Separate Folder/Tier Sliders -->
+        <div class="tier-sliders" id="tierSliders">
+          <div class="tier-slider-block" data-tier-block="basic">
+            <div class="tier-slider-block__head">
+              <div class="tier-slider-block__title-row">
+                <span class="tier-pill tier-pill--basic">01 &middot; Basic</span>
+                <h3 class="tier-slider-block__title">Basic Edits</h3>
+                <span class="mono-tag">₹400 / reel &bull; Cuts, music &amp; captions</span>
+              </div>
+              <span class="mono-tag">2 Reels</span>
+            </div>
+            <div class="carousel-wrap">
+              <button type="button" class="carousel-arrow carousel-arrow--prev" data-carousel-dir="-1" data-carousel-target="sliderBasic" aria-label="Previous Basic reels">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <div class="video-grid" id="sliderBasic"></div>
+              <button type="button" class="carousel-arrow carousel-arrow--next" data-carousel-dir="1" data-carousel-target="sliderBasic" aria-label="Next Basic reels">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="tier-slider-block" data-tier-block="standard">
+            <div class="tier-slider-block__head">
+              <div class="tier-slider-block__title-row">
+                <span class="tier-pill tier-pill--standard">02 &middot; Standard</span>
+                <h3 class="tier-slider-block__title">Standard Edits</h3>
+                <span class="mono-tag">₹800 / reel &bull; Beat sync, color grading &amp; transitions</span>
+              </div>
+              <span class="mono-tag">8 Reels</span>
+            </div>
+            <div class="carousel-wrap">
+              <button type="button" class="carousel-arrow carousel-arrow--prev" data-carousel-dir="-1" data-carousel-target="sliderStandard" aria-label="Previous Standard reels">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <div class="video-grid" id="sliderStandard"></div>
+              <button type="button" class="carousel-arrow carousel-arrow--next" data-carousel-dir="1" data-carousel-target="sliderStandard" aria-label="Next Standard reels">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="tier-slider-block" data-tier-block="premium">
+            <div class="tier-slider-block__head">
+              <div class="tier-slider-block__title-row">
+                <span class="tier-pill tier-pill--premium">03 &middot; Premium</span>
+                <h3 class="tier-slider-block__title">Premium Edits</h3>
+                <span class="mono-tag">₹1,800+ / reel &bull; Motion graphics, VFX &amp; titles</span>
+              </div>
+              <span class="mono-tag">5 Reels</span>
+            </div>
+            <div class="carousel-wrap">
+              <button type="button" class="carousel-arrow carousel-arrow--prev" data-carousel-dir="-1" data-carousel-target="sliderPremium" aria-label="Previous Premium reels">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <div class="video-grid" id="sliderPremium"></div>
+              <button type="button" class="carousel-arrow carousel-arrow--next" data-carousel-dir="1" data-carousel-target="sliderPremium" aria-label="Next Premium reels">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>

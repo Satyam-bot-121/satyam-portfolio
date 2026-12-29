@@ -157,8 +157,13 @@ const PORTFOLIO_VIDEOS = [
   }
 ];
 
-const videoGrid = document.getElementById('videoGrid');
 const filterTabs = document.querySelectorAll('.filter-tab');
+const tierBlocks = document.querySelectorAll('[data-tier-block]');
+const sliderContainers = {
+  basic: document.getElementById('sliderBasic'),
+  standard: document.getElementById('sliderStandard'),
+  premium: document.getElementById('sliderPremium')
+};
 const modal = document.getElementById('videoModal');
 const modalBackdrop = document.getElementById('modalBackdrop');
 const modalClose = document.getElementById('modalClose');
@@ -175,39 +180,9 @@ let activeFilter = 'all';
 let visibleVideos = [...PORTFOLIO_VIDEOS];
 let currentModalIndex = 0;
 
-const carouselPrev = document.getElementById('carouselPrev');
-const carouselNext = document.getElementById('carouselNext');
-
-function getMixedVideos() {
-  const byTier = {
-    premium: PORTFOLIO_VIDEOS.filter((v) => v.tier === 'premium'),
-    standard: PORTFOLIO_VIDEOS.filter((v) => v.tier === 'standard'),
-    basic: PORTFOLIO_VIDEOS.filter((v) => v.tier === 'basic')
-  };
-  const order = ['premium', 'standard', 'basic'];
-  const mixed = [];
-  let added = true;
-  while (added) {
-    added = false;
-    order.forEach((t) => {
-      if (byTier[t].length) {
-        mixed.push(byTier[t].shift());
-        added = true;
-      }
-    });
-  }
-  return mixed;
-}
-
-const MIXED_PORTFOLIO_VIDEOS = getMixedVideos();
-
-function renderVideos(filter) {
-  activeFilter = filter;
-  visibleVideos = filter === 'all'
-    ? [...MIXED_PORTFOLIO_VIDEOS]
-    : PORTFOLIO_VIDEOS.filter((v) => v.tier === filter);
-
-  videoGrid.innerHTML = visibleVideos.map((video, idx) => `
+function renderSlider(tierKey, container) {
+  const tierVideos = PORTFOLIO_VIDEOS.filter((v) => v.tier === tierKey);
+  container.innerHTML = tierVideos.map((video, idx) => `
     <article class="video-card" data-index="${idx}" style="--card-idx: ${idx}" tabindex="0" role="button" aria-label="Play ${video.title}">
       <div class="video-card__thumb">
         <span class="video-card__top-badge tier-pill tier-pill--${video.tier}">
@@ -234,11 +209,9 @@ function renderVideos(filter) {
     </article>
   `).join('');
 
-  videoGrid.scrollTo({ left: 0, behavior: 'smooth' });
-
-  videoGrid.querySelectorAll('.video-card').forEach((card) => {
+  container.querySelectorAll('.video-card').forEach((card) => {
     const idx = Number(card.dataset.index);
-    const video = visibleVideos[idx];
+    const video = tierVideos[idx];
     const thumb = card.querySelector('.video-card__thumb');
     const img = thumb.querySelector('img');
     if (img) {
@@ -251,7 +224,10 @@ function renderVideos(filter) {
         }
       });
     }
-    const open = () => openModal(idx);
+    const open = () => {
+      visibleVideos = tierVideos;
+      openModal(idx);
+    };
     card.addEventListener('click', open);
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -262,15 +238,30 @@ function renderVideos(filter) {
   });
 }
 
-if (carouselPrev && carouselNext) {
-  const slideStep = () => Math.max(280, Math.round(videoGrid.clientWidth * 0.72));
-  carouselPrev.addEventListener('click', () => {
-    videoGrid.scrollBy({ left: -slideStep(), behavior: 'smooth' });
+function renderVideos(filter) {
+  activeFilter = filter;
+  tierBlocks.forEach((block) => {
+    const tier = block.dataset.tierBlock;
+    const show = filter === 'all' || filter === tier;
+    block.style.display = show ? 'block' : 'none';
   });
-  carouselNext.addEventListener('click', () => {
-    videoGrid.scrollBy({ left: slideStep(), behavior: 'smooth' });
+  Object.entries(sliderContainers).forEach(([tierKey, container]) => {
+    if (container && (filter === 'all' || filter === tierKey)) {
+      renderSlider(tierKey, container);
+      container.scrollTo({ left: 0, behavior: 'smooth' });
+    }
   });
 }
+
+document.querySelectorAll('[data-carousel-target]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = document.getElementById(btn.dataset.carouselTarget);
+    if (!target) return;
+    const dir = Number(btn.dataset.carouselDir || 1);
+    const step = Math.max(280, Math.round(target.clientWidth * 0.72));
+    target.scrollBy({ left: dir * step, behavior: 'smooth' });
+  });
+});
 
 function setActiveTab(filter) {
   filterTabs.forEach((tab) => {
