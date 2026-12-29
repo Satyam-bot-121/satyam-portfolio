@@ -618,35 +618,74 @@ const bookingModalBackdrop = document.getElementById('bookingModalBackdrop');
 const bookingModalClose = document.getElementById('bookingModalClose');
 const bookingModalPlanBadge = document.getElementById('bookingModalPlanBadge');
 
-function openBookingModal() {
+let lastBookingSourceEl = null;
+let closeBookingTimer = null;
+
+function openBookingModal(sourceEl = null) {
   if (!bookingModal) return;
+  if (closeBookingTimer) {
+    clearTimeout(closeBookingTimer);
+    closeBookingTimer = null;
+  }
+  if (sourceEl) lastBookingSourceEl = sourceEl;
+  const dialog = bookingModal.querySelector('.modal__dialog');
+
   if (bookingModalPlanBadge) {
     bookingModalPlanBadge.textContent = `${currentQuoteText.plan} • ${currentQuoteText.advance} Advance`;
   }
   bookingModal.classList.add('is-open');
   bookingModal.setAttribute('aria-hidden', 'false');
+
+  const startTransform = getElementFlipTransform(lastBookingSourceEl, dialog);
   document.body.style.overflow = 'hidden';
+
+  dialog.style.transition = 'none';
+  dialog.style.transform = startTransform;
+  dialog.style.opacity = '0.15';
+  void dialog.offsetWidth;
+
+  dialog.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+  dialog.style.transform = 'translate(0, 0) scale(1, 1)';
+  dialog.style.opacity = '1';
+
   const nameInput = document.getElementById('leadName');
   if (nameInput && leadUnlocked.hidden) {
-    setTimeout(() => nameInput.focus(), 120);
+    setTimeout(() => nameInput.focus(), 140);
   }
 }
 
 function closeBookingModal() {
-  if (!bookingModal) return;
-  bookingModal.classList.remove('is-open');
-  bookingModal.setAttribute('aria-hidden', 'true');
-  if (!modal.classList.contains('is-open') && folderOverlay.hidden) {
-    document.body.style.overflow = '';
-  }
-}
+  if (!bookingModal || !bookingModal.classList.contains('is-open')) return;
+  const dialog = bookingModal.querySelector('.modal__dialog');
+  const targetBtn = lastBookingSourceEl || revealBookingFormBtn;
 
-function revealLeadForm() {
-  openBookingModal();
+  bookingModal.classList.remove('is-open');
+  dialog.style.transition = 'none';
+  dialog.style.transform = 'translate(0, 0) scale(1, 1)';
+  dialog.style.opacity = '1';
+  void dialog.offsetWidth;
+
+  dialog.style.transition = 'transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.34s ease 0.08s';
+  dialog.style.transform = getElementFlipTransform(targetBtn, dialog);
+  dialog.style.opacity = '0';
+
+  if (targetBtn) targetBtn.classList.add('is-receiving');
+
+  if (closeBookingTimer) clearTimeout(closeBookingTimer);
+  closeBookingTimer = setTimeout(() => {
+    bookingModal.setAttribute('aria-hidden', 'true');
+    dialog.style.transform = '';
+    dialog.style.opacity = '';
+    dialog.style.transition = '';
+    if (targetBtn) targetBtn.classList.remove('is-receiving');
+    if (!modal.classList.contains('is-open') && folderOverlay.hidden) {
+      document.body.style.overflow = '';
+    }
+  }, 430);
 }
 
 if (revealBookingFormBtn) {
-  revealBookingFormBtn.addEventListener('click', openBookingModal);
+  revealBookingFormBtn.addEventListener('click', () => openBookingModal(revealBookingFormBtn));
 }
 if (bookingModalClose) {
   bookingModalClose.addEventListener('click', closeBookingModal);
@@ -658,7 +697,7 @@ if (bookingModalBackdrop) {
 document.querySelectorAll('a[href="#estimator"]').forEach((link) => {
   link.addEventListener('click', (e) => {
     e.preventDefault();
-    openBookingModal();
+    openBookingModal(link);
   });
 });
 
@@ -758,25 +797,24 @@ if (leadForm) {
   el.addEventListener('change', updateQuote);
 });
 
-function selectPlanAndScroll(planKey) {
+function selectPlanAndScroll(planKey, sourceEl = null) {
   quotePlan.value = planKey;
   updateQuote();
-  revealLeadForm();
-  document.getElementById('estimator').scrollIntoView({ behavior: 'smooth' });
+  openBookingModal(sourceEl);
 }
 
 document.querySelectorAll('[data-select-tier]').forEach((btn) => {
-  btn.addEventListener('click', () => selectPlanAndScroll(btn.dataset.selectTier));
+  btn.addEventListener('click', () => selectPlanAndScroll(btn.dataset.selectTier, btn));
 });
 
 document.querySelectorAll('[data-select-package]').forEach((btn) => {
-  btn.addEventListener('click', () => selectPlanAndScroll(btn.dataset.selectPackage));
+  btn.addEventListener('click', () => selectPlanAndScroll(btn.dataset.selectPackage, btn));
 });
 
 modalBookBtn.addEventListener('click', () => {
   const tier = modalBookBtn.dataset.tier || 'standard';
   closeModal();
-  selectPlanAndScroll(tier);
+  selectPlanAndScroll(tier, modalBookBtn);
 });
 
 // Initialize
