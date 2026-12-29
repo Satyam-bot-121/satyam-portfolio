@@ -210,7 +210,7 @@ function renderSlider(tierKey, container) {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
           </span>
         </div>
-        <span class="video-card__size">${video.size}</span>
+        ${video.duration ? `<span class="video-card__size">${video.duration}</span>` : ''}
       </div>
       <div class="video-card__body">
         <span class="video-card__category">${video.category}</span>
