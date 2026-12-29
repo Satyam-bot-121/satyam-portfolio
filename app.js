@@ -1,5 +1,5 @@
 // PayU Payment Link — paste your PayU Payment Link / Button URL (e.g. https://pmny.in/...)
-const PAYU_PAYMENT_URL = '';
+const PAYU_PAYMENT_URL = 'https://u.payu.in/PAYUMN/lIxPDzyorq8c';
 
 // Portfolio data sourced directly from Google Drive: "Satyam's Portfolio"
 const PORTFOLIO_VIDEOS = [
