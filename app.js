@@ -533,7 +533,6 @@ const summaryTotal = document.getElementById('summaryTotal');
 const summaryNote = document.getElementById('summaryNote');
 const summaryAdvance = document.getElementById('summaryAdvance');
 const summaryBalance = document.getElementById('summaryBalance');
-const whatsappQuoteBtn = document.getElementById('whatsappQuoteBtn');
 
 const PLAN_CONFIG = {
   basic: { label: 'Basic Reel', price: 400, isPackage: false },
@@ -780,7 +779,6 @@ if (leadForm) {
       if (!res.ok) {
         throw new Error(data.error || 'Please check your details and try again.');
       }
-      whatsappQuoteBtn.href = data.whatsappUrl;
       leadForm.hidden = true;
       leadUnlocked.hidden = false;
     } catch (err) {
