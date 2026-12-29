@@ -177,12 +177,6 @@ const modalDriveLink = document.getElementById('modalDriveLink');
 const modalBookBtn = document.getElementById('modalBookBtn');
 const modalUpNext = document.getElementById('modalUpNext');
 const upNextQueue = document.getElementById('upNextQueue');
-const autoNextBtn = document.getElementById('autoNextBtn');
-const upNextCountdown = document.getElementById('upNextCountdown');
-const upNextTimerText = document.getElementById('upNextTimerText');
-const upNextCancelBtn = document.getElementById('upNextCancelBtn');
-const upNextProgress = document.getElementById('upNextProgress');
-const upNextProgressBar = document.getElementById('upNextProgressBar');
 const spotlightCard = document.getElementById('spotlightCard');
 
 const FOLDER_META = {
@@ -342,39 +336,6 @@ function setActiveTab(filter) {
   }
 }
 
-let autoNextTimer = null;
-
-function cancelAutoNextCountdown() {
-  if (autoNextTimer) {
-    clearInterval(autoNextTimer);
-    autoNextTimer = null;
-  }
-  upNextCountdown.hidden = true;
-  upNextProgress.hidden = true;
-  upNextProgressBar.classList.remove('is-running');
-}
-
-function startAutoNextCountdown() {
-  if (visibleVideos.length <= 1) return;
-  cancelAutoNextCountdown();
-  let remaining = 3;
-  upNextTimerText.textContent = `Playing next in ${remaining}s`;
-  upNextCountdown.hidden = false;
-  upNextProgress.hidden = false;
-  void upNextProgressBar.offsetWidth;
-  upNextProgressBar.classList.add('is-running');
-
-  autoNextTimer = setInterval(() => {
-    remaining -= 1;
-    if (remaining <= 0) {
-      cancelAutoNextCountdown();
-      openModal(currentModalIndex + 1);
-    } else {
-      upNextTimerText.textContent = `Playing next in ${remaining}s`;
-    }
-  }, 1000);
-}
-
 function renderUpNextQueue() {
   if (visibleVideos.length <= 1) {
     modalUpNext.hidden = true;
@@ -400,14 +361,12 @@ function renderUpNextQueue() {
 
   upNextQueue.querySelectorAll('[data-upnext-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      cancelAutoNextCountdown();
       openModal(Number(btn.dataset.upnextIdx));
     });
   });
 }
 
 function openModal(index) {
-  cancelAutoNextCountdown();
   currentModalIndex = (index + visibleVideos.length) % visibleVideos.length;
   const video = visibleVideos[currentModalIndex];
   const dialog = modal.querySelector('.modal__dialog');
@@ -428,7 +387,6 @@ function openModal(index) {
 }
 
 function closeModal() {
-  cancelAutoNextCountdown();
   modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
   modalIframe.src = '';
@@ -437,8 +395,6 @@ function closeModal() {
 
 modalClose.addEventListener('click', closeModal);
 modalBackdrop.addEventListener('click', closeModal);
-autoNextBtn.addEventListener('click', startAutoNextCountdown);
-upNextCancelBtn.addEventListener('click', cancelAutoNextCountdown);
 
 document.addEventListener('keydown', (e) => {
   if (!modal.classList.contains('is-open')) return;
