@@ -253,16 +253,48 @@ function renderSlider(tierKey, container) {
   });
 }
 
+let closeStageTimer = null;
+
+function getFolderFlipTransform(tierKey) {
+  const card = document.querySelector(`[data-open-folder="${tierKey}"]`);
+  if (!card) return 'translate(0, -16px) scale(0.85)';
+  const cardRect = card.getBoundingClientRect();
+  const stageRect = folderStage.getBoundingClientRect();
+  if (!stageRect.width || !stageRect.height) return 'translate(0, -16px) scale(0.85)';
+  const dx = (cardRect.left + cardRect.width / 2) - (stageRect.left + stageRect.width / 2);
+  const dy = (cardRect.top + cardRect.height / 2) - (stageRect.top + stageRect.height / 2);
+  const sx = Math.max(0.22, Math.min(0.95, cardRect.width / stageRect.width));
+  const sy = Math.max(0.18, Math.min(0.95, cardRect.height / stageRect.height));
+  return `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+}
+
 function closeFolderStage() {
+  if (folderStage.hidden) return;
+  const closingTier = activeFolder;
   activeFolder = null;
-  folderStage.hidden = true;
   folderCards.forEach((c) => c.classList.remove('is-active'));
+
+  if (closeStageTimer) clearTimeout(closeStageTimer);
+  folderStage.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s ease';
+  folderStage.style.transform = getFolderFlipTransform(closingTier);
+  folderStage.style.opacity = '0';
+
+  closeStageTimer = setTimeout(() => {
+    folderStage.hidden = true;
+    folderStage.style.transform = '';
+    folderStage.style.opacity = '';
+    folderStage.style.transition = '';
+  }, 300);
 }
 
 function openFolderStage(tierKey) {
   if (activeFolder === tierKey && !folderStage.hidden) {
     closeFolderStage();
     return;
+  }
+  if (closeStageTimer) {
+    clearTimeout(closeStageTimer);
+    closeStageTimer = null;
   }
   activeFolder = tierKey;
   const info = FOLDER_META[tierKey];
@@ -272,12 +304,17 @@ function openFolderStage(tierKey) {
   folderStageTitle.textContent = info.title;
   folderStageMeta.textContent = info.meta;
 
-  folderStage.hidden = false;
-  folderStage.style.animation = 'none';
-  void folderStage.offsetWidth;
-  folderStage.style.animation = '';
-
   renderSlider(tierKey, folderStageTrack);
+
+  folderStage.hidden = false;
+  folderStage.style.transition = 'none';
+  folderStage.style.transform = getFolderFlipTransform(tierKey);
+  folderStage.style.opacity = '0.15';
+  void folderStage.offsetWidth;
+
+  folderStage.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+  folderStage.style.transform = 'translate(0, 0) scale(1, 1)';
+  folderStage.style.opacity = '1';
 }
 
 folderCards.forEach((card) => {

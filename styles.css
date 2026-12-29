@@ -620,17 +620,6 @@ body {
   font-size: 0.92rem;
 }
 
-@keyframes folderZoomIn {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 .folder-stage {
   margin-top: 22px;
   padding: 22px;
@@ -638,7 +627,9 @@ body {
   border: 1px solid var(--gold);
   background: linear-gradient(180deg, rgba(229, 184, 75, 0.06), var(--surface));
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  animation: folderZoomIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
 }
 
 .folder-stage__header {
