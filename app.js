@@ -158,6 +158,8 @@ const PORTFOLIO_VIDEOS = [
 ];
 
 const folderCards = document.querySelectorAll('[data-open-folder]');
+const folderOverlay = document.getElementById('folderOverlay');
+const folderOverlayBackdrop = document.getElementById('folderOverlayBackdrop');
 const folderStage = document.getElementById('folderStage');
 const folderStageBadge = document.getElementById('folderStageBadge');
 const folderStageTitle = document.getElementById('folderStageTitle');
@@ -263,26 +265,30 @@ function getFolderFlipTransform(tierKey) {
 }
 
 function closeFolderStage() {
-  if (folderStage.hidden) return;
+  if (folderOverlay.hidden) return;
   const closingTier = activeFolder;
   activeFolder = null;
   folderCards.forEach((c) => c.classList.remove('is-active'));
 
   if (closeStageTimer) clearTimeout(closeStageTimer);
+  folderOverlay.classList.remove('is-open');
   folderStage.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s ease';
   folderStage.style.transform = getFolderFlipTransform(closingTier);
   folderStage.style.opacity = '0';
 
   closeStageTimer = setTimeout(() => {
-    folderStage.hidden = true;
+    folderOverlay.hidden = true;
     folderStage.style.transform = '';
     folderStage.style.opacity = '';
     folderStage.style.transition = '';
+    if (!modal.classList.contains('is-open')) {
+      document.body.style.overflow = '';
+    }
   }, 300);
 }
 
 function openFolderStage(tierKey) {
-  if (activeFolder === tierKey && !folderStage.hidden) {
+  if (activeFolder === tierKey && !folderOverlay.hidden) {
     closeFolderStage();
     return;
   }
@@ -300,12 +306,14 @@ function openFolderStage(tierKey) {
 
   renderSlider(tierKey, folderStageTrack);
 
-  folderStage.hidden = false;
+  folderOverlay.hidden = false;
+  document.body.style.overflow = 'hidden';
   folderStage.style.transition = 'none';
   folderStage.style.transform = getFolderFlipTransform(tierKey);
   folderStage.style.opacity = '0.15';
   void folderStage.offsetWidth;
 
+  folderOverlay.classList.add('is-open');
   folderStage.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
   folderStage.style.transform = 'translate(0, 0) scale(1, 1)';
   folderStage.style.opacity = '1';
@@ -318,6 +326,9 @@ folderCards.forEach((card) => {
 folderStageClose.addEventListener('click', closeFolderStage);
 if (folderStageMinimize) {
   folderStageMinimize.addEventListener('click', closeFolderStage);
+}
+if (folderOverlayBackdrop) {
+  folderOverlayBackdrop.addEventListener('click', closeFolderStage);
 }
 
 if (stagePrev && stageNext) {
