@@ -451,6 +451,56 @@
     </div>
   </div>
 
+  <!-- PayU Dynamic Checkout Modal -->
+  <div class="modal" id="payuModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="payuModalTitle">
+    <div class="modal__backdrop" id="payuModalBackdrop"></div>
+    <div class="modal__dialog modal__dialog--narrow">
+      <div class="modal__header">
+        <div>
+          <span class="tier-pill tier-pill--premium">PayU Locked Amount Checkout</span>
+          <h3 class="modal__title" id="payuModalTitle">Pay for Your Video Edit</h3>
+        </div>
+        <button class="modal__close" id="payuModalClose" aria-label="Close payment modal">&times;</button>
+      </div>
+
+      <form class="pay-form" id="payuForm">
+        <div class="pay-amount-banner">
+          <div>
+            <span class="mono-tag" id="payuPlanSummary">Standard Reel &times; 1</span>
+            <div class="pay-amount-value" id="payuAmountDisplay">₹400</div>
+          </div>
+          <div class="pay-mode-toggle" role="group" aria-label="Payment split">
+            <button type="button" class="pay-mode-btn is-active" data-pay-mode="advance">50% Advance</button>
+            <button type="button" class="pay-mode-btn" data-pay-mode="full">100% Full</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="clientName">Your Name *</label>
+          <input type="text" id="clientName" class="input-control" placeholder="e.g. Rahul Sharma" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="clientPhone">WhatsApp / Phone *</label>
+            <input type="tel" id="clientPhone" class="input-control" placeholder="+91 98XXXXXXXX" required />
+          </div>
+          <div class="form-group">
+            <label for="clientEmail">Email *</label>
+            <input type="email" id="clientEmail" class="input-control" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <div class="pay-status" id="payuStatus" hidden></div>
+
+        <button type="submit" class="btn btn--gold btn--full" id="payuSubmitBtn">
+          Proceed to PayU (₹400)
+        </button>
+        <p class="pay-note">Exact amount is locked before redirecting to PayU (UPI, Cards, Netbanking).</p>
+      </form>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>

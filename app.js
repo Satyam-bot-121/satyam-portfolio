@@ -307,6 +307,12 @@ const PLAN_CONFIG = {
   pack8: { label: 'Monthly Package (8 Standard Reels)', price: 5200, isPackage: true }
 };
 
+let currentQuoteState = {
+  total: 800,
+  advance: 400,
+  summary: 'Standard Reel × 1'
+};
+
 function updateQuote() {
   const planKey = quotePlan.value;
   const plan = PLAN_CONFIG[planKey];
@@ -334,7 +340,14 @@ function updateQuote() {
   const parts = [plan.isPackage ? plan.label : `${plan.label} × ${qty}`];
   if (extraRev > 0) parts.push(`${extraRev} extra revision(s)`);
   if (urgent) parts.push('Urgent 24–48h (+30%)');
-  summaryNote.textContent = parts.join(' • ');
+  const summaryText = parts.join(' • ');
+  summaryNote.textContent = summaryText;
+
+  currentQuoteState = {
+    total,
+    advance,
+    summary: summaryText
+  };
 
   if (payuPayBtn) {
     payuPayBtn.textContent = `Pay 50% Advance (₹${advance.toLocaleString('en-IN')}${plusSuffix}) via PayU`;
@@ -374,18 +387,111 @@ modalBookBtn.addEventListener('click', () => {
   selectPlanAndScroll(tier);
 });
 
-// PayU Payment Button
-if (payuPayBtn) {
-  payuPayBtn.addEventListener('click', () => {
-    if (PAYU_PAYMENT_URL) {
-      window.open(PAYU_PAYMENT_URL, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    payuHint.hidden = false;
-    payuHint.innerHTML =
-      'PayU Payment Link is not configured yet. Add your PayU link (<code>PAYU_PAYMENT_URL</code>) in <code>app.js</code>, or send your booking on WhatsApp below.';
-  });
+// PayU Dynamic Locked-Amount Checkout Modal
+const payuModal = document.getElementById('payuModal');
+const payuModalBackdrop = document.getElementById('payuModalBackdrop');
+const payuModalClose = document.getElementById('payuModalClose');
+const payuForm = document.getElementById('payuForm');
+const payuPlanSummary = document.getElementById('payuPlanSummary');
+const payuAmountDisplay = document.getElementById('payuAmountDisplay');
+const payuSubmitBtn = document.getElementById('payuSubmitBtn');
+const payuStatus = document.getElementById('payuStatus');
+const payModeBtns = document.querySelectorAll('.pay-mode-btn');
+
+let payMode = 'advance';
+
+function getPayAmount() {
+  return payMode === 'advance' ? currentQuoteState.advance : currentQuoteState.total;
 }
+
+function refreshPayuModal() {
+  const amount = getPayAmount();
+  const formatted = `₹${amount.toLocaleString('en-IN')}`;
+  payuPlanSummary.textContent = currentQuoteState.summary;
+  payuAmountDisplay.textContent = formatted;
+  payuSubmitBtn.textContent = `Proceed to PayU (${formatted})`;
+}
+
+function openPayuModal() {
+  payuStatus.hidden = true;
+  refreshPayuModal();
+  payuModal.classList.add('is-open');
+  payuModal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePayuModal() {
+  payuModal.classList.remove('is-open');
+  payuModal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+payModeBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    payMode = btn.dataset.payMode;
+    payModeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+    refreshPayuModal();
+  });
+});
+
+if (payuPayBtn) {
+  payuPayBtn.addEventListener('click', openPayuModal);
+}
+payuModalClose.addEventListener('click', closePayuModal);
+payuModalBackdrop.addEventListener('click', closePayuModal);
+
+function submitPayuForm(payload) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = payload.action;
+  const fields = ['key', 'txnid', 'amount', 'productinfo', 'firstname', 'email', 'phone', 'surl', 'furl', 'hash'];
+  fields.forEach((field) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = field;
+    input.value = payload[field] || '';
+    form.appendChild(input);
+  });
+  document.body.appendChild(form);
+  form.submit();
+}
+
+payuForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const firstname = document.getElementById('clientName').value.trim();
+  const phone = document.getElementById('clientPhone').value.trim();
+  const email = document.getElementById('clientEmail').value.trim();
+  const amount = getPayAmount();
+  const splitLabel = payMode === 'advance' ? '50% Advance' : '100% Full';
+  const productinfo = `${currentQuoteState.summary} (${splitLabel})`;
+
+  payuSubmitBtn.disabled = true;
+  payuSubmitBtn.textContent = 'Locking Amount...';
+  payuStatus.hidden = true;
+
+  try {
+    const res = await fetch('/api/payu', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount, productinfo, firstname, email, phone })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || 'Could not initialize locked PayU payment.');
+    }
+
+    submitPayuForm(data);
+  } catch (err) {
+    payuStatus.hidden = false;
+    payuStatus.innerHTML =
+      `${err.message}<br>` +
+      `<a href="${PAYU_PAYMENT_URL}" target="_blank" rel="noopener noreferrer" style="color:#f5d376;text-decoration:underline;">Open fallback PayU link instead &rarr;</a>`;
+    refreshPayuModal();
+  } finally {
+    payuSubmitBtn.disabled = false;
+  }
+});
 
 // Initialize
 renderVideos('all');
