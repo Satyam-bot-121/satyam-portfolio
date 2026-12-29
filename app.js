@@ -238,19 +238,33 @@ function renderSlider(tierKey, container) {
   });
 }
 
-function renderVideos(filter) {
-  activeFilter = filter;
-  tierBlocks.forEach((block) => {
-    const tier = block.dataset.tierBlock;
-    const show = filter === 'all' || filter === tier;
-    block.style.display = show ? 'block' : 'none';
-  });
-  Object.entries(sliderContainers).forEach(([tierKey, container]) => {
-    if (container && (filter === 'all' || filter === tierKey)) {
-      renderSlider(tierKey, container);
-      container.scrollTo({ left: 0, behavior: 'smooth' });
-    }
-  });
+function openTierBlock(tierKey, forceOpen = false) {
+  const block = document.querySelector(`[data-tier-block="${tierKey}"]`);
+  if (!block) return;
+  const toggleBtn = block.querySelector('.tier-slider-block__toggle');
+  const body = block.querySelector('.tier-slider-block__body');
+  const container = sliderContainers[tierKey];
+  const willOpen = forceOpen ? true : !block.classList.contains('is-open');
+
+  block.classList.toggle('is-open', willOpen);
+  toggleBtn.setAttribute('aria-expanded', String(willOpen));
+  body.hidden = !willOpen;
+
+  if (willOpen && container && !container.dataset.rendered) {
+    renderSlider(tierKey, container);
+    container.dataset.rendered = 'true';
+  }
+}
+
+tierBlocks.forEach((block) => {
+  const toggleBtn = block.querySelector('.tier-slider-block__toggle');
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => openTierBlock(block.dataset.tierBlock));
+  }
+});
+
+function renderVideos() {
+  // Keep all three folder blocks collapsed initially until clicked
 }
 
 document.querySelectorAll('[data-carousel-target]').forEach((btn) => {
@@ -264,17 +278,11 @@ document.querySelectorAll('[data-carousel-target]').forEach((btn) => {
 });
 
 function setActiveTab(filter) {
-  filterTabs.forEach((tab) => {
-    const match = tab.dataset.filter === filter;
-    tab.classList.toggle('is-active', match);
-    tab.setAttribute('aria-selected', String(match));
-  });
-  renderVideos(filter);
+  activeFilter = filter;
+  if (filter && filter !== 'all') {
+    openTierBlock(filter, true);
+  }
 }
-
-filterTabs.forEach((tab) => {
-  tab.addEventListener('click', () => setActiveTab(tab.dataset.filter));
-});
 
 function openModal(index) {
   currentModalIndex = (index + visibleVideos.length) % visibleVideos.length;
