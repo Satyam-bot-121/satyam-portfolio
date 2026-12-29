@@ -551,6 +551,9 @@ let currentQuoteText = {
 
 const scannerAdvanceAmount = document.getElementById('scannerAdvanceAmount');
 const leadPaidAmountText = document.getElementById('leadPaidAmountText');
+const upiDeepLink = document.getElementById('upiDeepLink');
+const copyUpiBtn = document.getElementById('copyUpiBtn');
+const UPI_ID = '8817021023@upi';
 
 function updateQuote() {
   const planKey = quotePlan.value;
@@ -580,6 +583,9 @@ function updateQuote() {
   summaryBalance.textContent = `₹${balance.toLocaleString('en-IN')}${plusSuffix}`;
   if (scannerAdvanceAmount) scannerAdvanceAmount.textContent = advanceFormatted;
   if (leadPaidAmountText) leadPaidAmountText.textContent = advanceFormatted;
+  if (upiDeepLink) {
+    upiDeepLink.href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent('Satyam Singh')}&am=${advance}&cu=INR&tn=${encodeURIComponent('SatyamEditz 50% Advance')}`;
+  }
 
   const parts = [plan.isPackage ? plan.label : `${plan.label} × ${qty}`];
   if (extraRev > 0) parts.push(`${extraRev} extra revision(s)`);
@@ -618,6 +624,20 @@ function syncLeadSubmitGate() {
   leadSubmitBtn.textContent = ready
     ? 'Verify & Unlock WhatsApp / Call'
     : 'Pay 50% Advance to Unlock Submit';
+}
+
+if (copyUpiBtn) {
+  copyUpiBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(UPI_ID);
+      copyUpiBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        copyUpiBtn.textContent = 'Copy UPI ID';
+      }, 1800);
+    } catch (_) {
+      copyUpiBtn.textContent = UPI_ID;
+    }
+  });
 }
 
 if (leadUtrInput && leadPaidCheck) {
