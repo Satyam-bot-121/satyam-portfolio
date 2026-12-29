@@ -264,27 +264,41 @@ function getFolderFlipTransform(tierKey) {
 }
 
 function closeFolderStage() {
-  if (folderOverlay.hidden) return;
+  if (folderOverlay.hidden || !activeFolder) return;
   const closingTier = activeFolder;
+  const targetCard = document.querySelector(`[data-open-folder="${closingTier}"]`);
   activeFolder = null;
   folderCards.forEach((c) => c.classList.remove('is-active'));
 
   if (closeStageTimer) clearTimeout(closeStageTimer);
   document.body.classList.remove('has-folder-open');
   folderOverlay.classList.remove('is-open');
-  folderStage.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s ease';
+
+  folderStage.style.transition = 'none';
+  folderStage.style.transform = 'translate(0, 0) scale(1, 1)';
+  folderStage.style.opacity = '1';
+  void folderStage.offsetWidth;
+
+  folderStage.style.transition = 'transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.34s ease 0.08s';
   folderStage.style.transform = getFolderFlipTransform(closingTier);
   folderStage.style.opacity = '0';
+
+  if (targetCard) {
+    targetCard.classList.add('is-receiving');
+  }
 
   closeStageTimer = setTimeout(() => {
     folderOverlay.hidden = true;
     folderStage.style.transform = '';
     folderStage.style.opacity = '';
     folderStage.style.transition = '';
+    if (targetCard) {
+      targetCard.classList.remove('is-receiving');
+    }
     if (!modal.classList.contains('is-open')) {
       document.body.style.overflow = '';
     }
-  }, 300);
+  }, 430);
 }
 
 function openFolderStage(tierKey) {

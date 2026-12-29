@@ -580,6 +580,12 @@ body {
   box-shadow: 0 0 0 1px rgba(229, 184, 75, 0.25), 0 18px 40px rgba(0, 0, 0, 0.5);
 }
 
+.folder-card.is-receiving {
+  border-color: var(--gold);
+  transform: scale(1.03);
+  box-shadow: 0 0 28px rgba(229, 184, 75, 0.28);
+}
+
 .folder-card__top {
   display: flex;
   align-items: center;
@@ -656,7 +662,7 @@ body.has-folder-open .footer {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.36s ease;
 }
 
 .folder-overlay.is-open .folder-overlay__backdrop {
