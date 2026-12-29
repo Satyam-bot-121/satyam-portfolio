@@ -481,11 +481,22 @@
         ></iframe>
       </div>
 
-      <div class="modal__footer">
-        <div class="modal__nav">
-          <button class="btn btn--outline btn--sm" id="modalPrev">&larr; Prev Reel</button>
-          <button class="btn btn--outline btn--sm" id="modalNext">Next Reel &rarr;</button>
+      <div class="modal__upnext" id="modalUpNext">
+        <div class="upnext-head">
+          <div class="upnext-head__left">
+            <span class="upnext-label">Up Next in Folder</span>
+            <span class="upnext-countdown" id="upNextCountdown" hidden>
+              <span id="upNextTimerText">Playing next in 3s</span>
+              <button type="button" class="upnext-cancel" id="upNextCancelBtn">Cancel</button>
+            </span>
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" id="autoNextBtn">Auto-Play Next (3s)</button>
         </div>
+        <div class="upnext-progress" id="upNextProgress" hidden><span class="upnext-progress__bar" id="upNextProgressBar"></span></div>
+        <div class="upnext-queue" id="upNextQueue"></div>
+      </div>
+
+      <div class="modal__footer">
         <div class="modal__cta">
           <a id="modalDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l6 10.5-3 5.5H6l-3-5.5L9 3z"/><path d="M6 19l6-10.5"/><path d="M15 3l-6 10.5h12"/></svg>

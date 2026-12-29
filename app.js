@@ -173,9 +173,15 @@ const modalIframe = document.getElementById('modalIframe');
 const modalTitle = document.getElementById('modalTitle');
 const modalTierBadge = document.getElementById('modalTierBadge');
 const modalDriveLink = document.getElementById('modalDriveLink');
-const modalPrev = document.getElementById('modalPrev');
-const modalNext = document.getElementById('modalNext');
 const modalBookBtn = document.getElementById('modalBookBtn');
+const modalUpNext = document.getElementById('modalUpNext');
+const upNextQueue = document.getElementById('upNextQueue');
+const autoNextBtn = document.getElementById('autoNextBtn');
+const upNextCountdown = document.getElementById('upNextCountdown');
+const upNextTimerText = document.getElementById('upNextTimerText');
+const upNextCancelBtn = document.getElementById('upNextCancelBtn');
+const upNextProgress = document.getElementById('upNextProgress');
+const upNextProgressBar = document.getElementById('upNextProgressBar');
 const spotlightCard = document.getElementById('spotlightCard');
 
 const FOLDER_META = {
@@ -295,7 +301,72 @@ function setActiveTab(filter) {
   }
 }
 
+let autoNextTimer = null;
+
+function cancelAutoNextCountdown() {
+  if (autoNextTimer) {
+    clearInterval(autoNextTimer);
+    autoNextTimer = null;
+  }
+  upNextCountdown.hidden = true;
+  upNextProgress.hidden = true;
+  upNextProgressBar.classList.remove('is-running');
+}
+
+function startAutoNextCountdown() {
+  if (visibleVideos.length <= 1) return;
+  cancelAutoNextCountdown();
+  let remaining = 3;
+  upNextTimerText.textContent = `Playing next in ${remaining}s`;
+  upNextCountdown.hidden = false;
+  upNextProgress.hidden = false;
+  void upNextProgressBar.offsetWidth;
+  upNextProgressBar.classList.add('is-running');
+
+  autoNextTimer = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      cancelAutoNextCountdown();
+      openModal(currentModalIndex + 1);
+    } else {
+      upNextTimerText.textContent = `Playing next in ${remaining}s`;
+    }
+  }, 1000);
+}
+
+function renderUpNextQueue() {
+  if (visibleVideos.length <= 1) {
+    modalUpNext.hidden = true;
+    return;
+  }
+  modalUpNext.hidden = false;
+  const upcoming = [];
+  for (let offset = 1; offset < visibleVideos.length; offset += 1) {
+    const idx = (currentModalIndex + offset) % visibleVideos.length;
+    upcoming.push({ idx, video: visibleVideos[idx], isNext: offset === 1 });
+  }
+  upNextQueue.innerHTML = upcoming.map(({ idx, video, isNext }) => `
+    <button type="button" class="upnext-item" data-upnext-idx="${idx}">
+      <span class="upnext-item__thumb">
+        <img src="https://drive.google.com/thumbnail?id=${video.id}&sz=w300" alt="${video.title}" loading="lazy" onerror="this.style.display='none'" />
+      </span>
+      <span class="upnext-item__info">
+        <span class="upnext-item__tag">${isNext ? 'Up Next' : video.category}</span>
+        <span class="upnext-item__title">${video.title}</span>
+      </span>
+    </button>
+  `).join('');
+
+  upNextQueue.querySelectorAll('[data-upnext-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      cancelAutoNextCountdown();
+      openModal(Number(btn.dataset.upnextIdx));
+    });
+  });
+}
+
 function openModal(index) {
+  cancelAutoNextCountdown();
   currentModalIndex = (index + visibleVideos.length) % visibleVideos.length;
   const video = visibleVideos[currentModalIndex];
   const dialog = modal.querySelector('.modal__dialog');
@@ -309,12 +380,14 @@ function openModal(index) {
   modalIframe.src = `https://drive.google.com/file/d/${video.id}/preview`;
   modalDriveLink.href = `https://drive.google.com/file/d/${video.id}/view`;
   modalBookBtn.dataset.tier = video.tier;
+  renderUpNextQueue();
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
 }
 
 function closeModal() {
+  cancelAutoNextCountdown();
   modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
   modalIframe.src = '';
@@ -323,8 +396,8 @@ function closeModal() {
 
 modalClose.addEventListener('click', closeModal);
 modalBackdrop.addEventListener('click', closeModal);
-modalPrev.addEventListener('click', () => openModal(currentModalIndex - 1));
-modalNext.addEventListener('click', () => openModal(currentModalIndex + 1));
+autoNextBtn.addEventListener('click', startAutoNextCountdown);
+upNextCancelBtn.addEventListener('click', cancelAutoNextCountdown);
 
 document.addEventListener('keydown', (e) => {
   if (!modal.classList.contains('is-open')) return;
@@ -334,8 +407,9 @@ document.addEventListener('keydown', (e) => {
 });
 
 spotlightCard.addEventListener('click', () => {
-  setActiveTab('all');
-  const blinkitIdx = PORTFOLIO_VIDEOS.findIndex((v) => v.id === '1IeA3iTN4mOCsCWu73KRqnrgjcr2zlC1t');
+  const premiumVideos = PORTFOLIO_VIDEOS.filter((v) => v.tier === 'premium');
+  visibleVideos = premiumVideos;
+  const blinkitIdx = premiumVideos.findIndex((v) => v.id === '1IeA3iTN4mOCsCWu73KRqnrgjcr2zlC1t');
   openModal(blinkitIdx >= 0 ? blinkitIdx : 0);
 });
 
