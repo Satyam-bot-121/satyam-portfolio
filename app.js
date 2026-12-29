@@ -310,14 +310,11 @@ function openFolderStage(tierKey) {
   folderStage.style.transition = 'none';
   folderStage.style.transform = getFolderFlipTransform(tierKey);
   folderStage.style.opacity = '0.15';
+  void folderStage.offsetWidth;
 
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      folderStage.style.transition = 'transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease';
-      folderStage.style.transform = 'translate(0, 0) scale(1, 1)';
-      folderStage.style.opacity = '1';
-    });
-  });
+  folderStage.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+  folderStage.style.transform = 'translate(0, 0) scale(1, 1)';
+  folderStage.style.opacity = '1';
 }
 
 folderCards.forEach((card) => {
@@ -438,6 +435,9 @@ function openModal(index) {
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+  if (autoPlayEnabled && visibleVideos.length > 1) {
+    startAutoNextCountdown();
+  }
 }
 
 function closeModal() {
