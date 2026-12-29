@@ -664,6 +664,44 @@ body {
   font-weight: 700;
 }
 
+.mac-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+}
+
+.mac-btn {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.72);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.mac-btn:hover {
+  transform: scale(1.12);
+  filter: brightness(1.08);
+}
+
+.mac-btn--minimize {
+  background: #febc2e;
+  box-shadow: 0 0 8px rgba(254, 188, 46, 0.35);
+}
+
+.mac-btn--close {
+  background: #ff5f57;
+  box-shadow: 0 0 8px rgba(255, 95, 87, 0.35);
+}
+
 .carousel-wrap {
   position: relative;
 }

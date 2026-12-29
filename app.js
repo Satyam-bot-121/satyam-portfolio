@@ -164,6 +164,7 @@ const folderStageTitle = document.getElementById('folderStageTitle');
 const folderStageMeta = document.getElementById('folderStageMeta');
 const folderStageTrack = document.getElementById('folderStageTrack');
 const folderStageClose = document.getElementById('folderStageClose');
+const folderStageMinimize = document.getElementById('folderStageMinimize');
 const stagePrev = document.getElementById('stagePrev');
 const stageNext = document.getElementById('stageNext');
 const modal = document.getElementById('videoModal');
@@ -284,6 +285,9 @@ folderCards.forEach((card) => {
 });
 
 folderStageClose.addEventListener('click', closeFolderStage);
+if (folderStageMinimize) {
+  folderStageMinimize.addEventListener('click', closeFolderStage);
+}
 
 if (stagePrev && stageNext) {
   const step = () => Math.max(280, Math.round(folderStageTrack.clientWidth * 0.72));
