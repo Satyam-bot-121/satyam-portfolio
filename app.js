@@ -1,3 +1,12 @@
+// Razorpay Configuration — add your Razorpay Key ID (rzp_live_... or rzp_test_...)
+// or a hosted Razorpay Payment Link (https://rzp.io/l/...) to accept live payments.
+const RAZORPAY_CONFIG = {
+  keyId: '',
+  paymentLink: '',
+  businessName: 'SatyamEditz',
+  themeColor: '#e5b84b'
+};
+
 // Portfolio data sourced directly from Google Drive: "Satyam's Portfolio"
 const PORTFOLIO_VIDEOS = [
   // 01 - Basic (₹400)
@@ -302,6 +311,13 @@ const PLAN_CONFIG = {
   pack8: { label: 'Monthly Package (8 Standard Reels)', price: 5200, isPackage: true }
 };
 
+let currentQuoteState = {
+  total: 800,
+  advance: 400,
+  summary: 'Standard Reel × 1',
+  isPremium: false
+};
+
 function updateQuote() {
   const planKey = quotePlan.value;
   const plan = PLAN_CONFIG[planKey];
@@ -329,7 +345,20 @@ function updateQuote() {
   const parts = [plan.isPackage ? plan.label : `${plan.label} × ${qty}`];
   if (extraRev > 0) parts.push(`${extraRev} extra revision(s)`);
   if (urgent) parts.push('Urgent 24–48h (+30%)');
-  summaryNote.textContent = parts.join(' • ');
+  const summaryText = parts.join(' • ');
+  summaryNote.textContent = summaryText;
+
+  currentQuoteState = {
+    total,
+    advance,
+    summary: summaryText,
+    isPremium: planKey === 'premium'
+  };
+
+  const openPayBtn = document.getElementById('openPayModalBtn');
+  if (openPayBtn) {
+    openPayBtn.textContent = `Pay 50% Advance (₹${advance.toLocaleString('en-IN')}) via Razorpay`;
+  }
 
   const message = encodeURIComponent(
     `Hi Satyam! I saw your portfolio and would like to book:\n` +
@@ -363,6 +392,112 @@ modalBookBtn.addEventListener('click', () => {
   const tier = modalBookBtn.dataset.tier || 'standard';
   closeModal();
   selectPlanAndScroll(tier);
+});
+
+// Razorpay Payment Modal Logic
+const payModal = document.getElementById('payModal');
+const payModalBackdrop = document.getElementById('payModalBackdrop');
+const payModalClose = document.getElementById('payModalClose');
+const openPayModalBtn = document.getElementById('openPayModalBtn');
+const payForm = document.getElementById('payForm');
+const payPlanSummary = document.getElementById('payPlanSummary');
+const payAmountDisplay = document.getElementById('payAmountDisplay');
+const razorpaySubmitBtn = document.getElementById('razorpaySubmitBtn');
+const payStatus = document.getElementById('payStatus');
+const payModeBtns = document.querySelectorAll('.pay-mode-btn');
+
+let payMode = 'advance';
+
+function getPayAmount() {
+  return payMode === 'advance' ? currentQuoteState.advance : currentQuoteState.total;
+}
+
+function refreshPayModalAmount() {
+  const amount = getPayAmount();
+  const formatted = `₹${amount.toLocaleString('en-IN')}`;
+  payPlanSummary.textContent = currentQuoteState.summary;
+  payAmountDisplay.textContent = formatted;
+  razorpaySubmitBtn.textContent = `Pay ${formatted} with Razorpay`;
+}
+
+function openPayModal() {
+  payStatus.hidden = true;
+  payStatus.className = 'pay-status';
+  refreshPayModalAmount();
+  payModal.classList.add('is-open');
+  payModal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePayModal() {
+  payModal.classList.remove('is-open');
+  payModal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+payModeBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    payMode = btn.dataset.payMode;
+    payModeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+    refreshPayModalAmount();
+  });
+});
+
+openPayModalBtn.addEventListener('click', openPayModal);
+payModalClose.addEventListener('click', closePayModal);
+payModalBackdrop.addEventListener('click', closePayModal);
+
+payForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('clientName').value.trim();
+  const phone = document.getElementById('clientPhone').value.trim();
+  const email = document.getElementById('clientEmail').value.trim();
+  const amount = getPayAmount();
+  const splitLabel = payMode === 'advance' ? '50% Advance' : '100% Full Payment';
+
+  if (RAZORPAY_CONFIG.keyId && typeof window.Razorpay === 'function') {
+    const options = {
+      key: RAZORPAY_CONFIG.keyId,
+      amount: amount * 100,
+      currency: 'INR',
+      name: RAZORPAY_CONFIG.businessName,
+      description: `${currentQuoteState.summary} (${splitLabel})`,
+      prefill: { name, email, contact: phone },
+      notes: {
+        plan: currentQuoteState.summary,
+        payment_type: splitLabel
+      },
+      theme: { color: RAZORPAY_CONFIG.themeColor },
+      handler(response) {
+        const waMsg = encodeURIComponent(
+          `Hi Satyam! Payment completed via Razorpay:\n` +
+          `• Payment ID: ${response.razorpay_payment_id}\n` +
+          `• Amount Paid: ₹${amount.toLocaleString('en-IN')} (${splitLabel})\n` +
+          `• Plan: ${currentQuoteState.summary}\n` +
+          `• Name: ${name}`
+        );
+        payStatus.hidden = false;
+        payStatus.className = 'pay-status pay-status--success';
+        payStatus.innerHTML =
+          `<strong>Payment Successful!</strong> ID: <code>${response.razorpay_payment_id}</code><br>` +
+          `<a href="https://wa.me/918817021023?text=${waMsg}" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline;">Send Receipt on WhatsApp &rarr;</a>`;
+      }
+    };
+    const rzp = new window.Razorpay(options);
+    rzp.open();
+    return;
+  }
+
+  if (RAZORPAY_CONFIG.paymentLink) {
+    window.open(RAZORPAY_CONFIG.paymentLink, '_blank', 'noopener,noreferrer');
+    return;
+  }
+
+  payStatus.hidden = false;
+  payStatus.className = 'pay-status pay-status--info';
+  payStatus.innerHTML =
+    `Razorpay Key ID is not configured yet. Add your <code>rzp_live_...</code> key in <code>app.js</code> (` +
+    `<code>RAZORPAY_CONFIG.keyId</code>) to enable instant checkout, or complete your booking via WhatsApp.`;
 });
 
 // Initialize
