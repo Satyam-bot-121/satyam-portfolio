@@ -212,7 +212,19 @@ function renderVideos(filter) {
   `).join('');
 
   videoGrid.querySelectorAll('.video-card').forEach((card) => {
-    const open = () => openModal(Number(card.dataset.index));
+    const idx = Number(card.dataset.index);
+    const video = visibleVideos[idx];
+    const thumb = card.querySelector('.video-card__thumb');
+    const img = thumb.querySelector('img');
+    if (img) {
+      img.addEventListener('load', () => {
+        if (img.naturalWidth && img.naturalHeight) {
+          thumb.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+          video.isPortrait = img.naturalHeight > img.naturalWidth;
+        }
+      });
+    }
+    const open = () => openModal(idx);
     card.addEventListener('click', open);
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -239,6 +251,11 @@ filterTabs.forEach((tab) => {
 function openModal(index) {
   currentModalIndex = (index + visibleVideos.length) % visibleVideos.length;
   const video = visibleVideos[currentModalIndex];
+  const dialog = modal.querySelector('.modal__dialog');
+  const isPortrait = typeof video.isPortrait === 'boolean'
+    ? video.isPortrait
+    : window.innerWidth <= 640;
+  dialog.classList.toggle('modal__dialog--portrait', isPortrait);
   modalTitle.textContent = video.title;
   modalTierBadge.textContent = `${video.tierLabel} • ${video.rate}`;
   modalTierBadge.className = `tier-pill tier-pill--${video.tier}`;
