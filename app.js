@@ -781,6 +781,9 @@ if (leadForm) {
       }
       leadForm.hidden = true;
       leadUnlocked.hidden = false;
+      if (data.whatsappUrl) {
+        window.location.href = data.whatsappUrl;
+      }
     } catch (err) {
       leadError.textContent = err.message;
       leadError.hidden = false;
