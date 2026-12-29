@@ -401,10 +401,31 @@
                 <input type="number" id="leadMath" class="input-control" placeholder="Enter answer" required />
               </div>
 
+              <div class="scanner-box">
+                <div class="scanner-box__qr">
+                  <img src="scanner.jpg" alt="Scan to pay 50% advance via UPI" />
+                </div>
+                <div class="scanner-box__info">
+                  <span class="scanner-box__eyebrow">Step 1 &bull; Pay 50% Advance</span>
+                  <div class="scanner-box__amount" id="scannerAdvanceAmount">₹400</div>
+                  <p class="scanner-box__desc">Scan with GPay, PhonePe, Paytm or any UPI app. Form submits only after advance payment.</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="leadUtr">UPI Transaction ID / UTR Number *</label>
+                <input type="text" id="leadUtr" class="input-control" placeholder="e.g. 436128904512 (min 8 chars)" minlength="8" required />
+              </div>
+
+              <label class="toggle-row toggle-row--compact">
+                <input type="checkbox" id="leadPaidCheck" required />
+                <span>I have paid the 50% advance (<strong id="leadPaidAmountText">₹400</strong>) *</span>
+              </label>
+
               <p class="lead-error" id="leadError" hidden></p>
 
-              <button type="submit" class="btn btn--gold btn--full" id="leadSubmitBtn">
-                Verify &amp; Unlock WhatsApp / Call
+              <button type="submit" class="btn btn--gold btn--full" id="leadSubmitBtn" disabled>
+                Pay 50% Advance to Unlock Submit
               </button>
             </form>
 

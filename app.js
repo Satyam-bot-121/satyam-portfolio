@@ -545,8 +545,12 @@ let currentQuoteText = {
   plan: 'Standard Reel',
   reels: '1',
   total: '₹800',
+  advance: '₹400',
   urgent: false
 };
+
+const scannerAdvanceAmount = document.getElementById('scannerAdvanceAmount');
+const leadPaidAmountText = document.getElementById('leadPaidAmountText');
 
 function updateQuote() {
   const planKey = quotePlan.value;
@@ -568,9 +572,14 @@ function updateQuote() {
   const balance = total - advance;
   const plusSuffix = planKey === 'premium' ? '+' : '';
 
-  summaryTotal.textContent = `₹${total.toLocaleString('en-IN')}${plusSuffix}`;
-  summaryAdvance.textContent = `₹${advance.toLocaleString('en-IN')}${plusSuffix}`;
+  const totalFormatted = `₹${total.toLocaleString('en-IN')}${plusSuffix}`;
+  const advanceFormatted = `₹${advance.toLocaleString('en-IN')}${plusSuffix}`;
+
+  summaryTotal.textContent = totalFormatted;
+  summaryAdvance.textContent = advanceFormatted;
   summaryBalance.textContent = `₹${balance.toLocaleString('en-IN')}${plusSuffix}`;
+  if (scannerAdvanceAmount) scannerAdvanceAmount.textContent = advanceFormatted;
+  if (leadPaidAmountText) leadPaidAmountText.textContent = advanceFormatted;
 
   const parts = [plan.isPackage ? plan.label : `${plan.label} × ${qty}`];
   if (extraRev > 0) parts.push(`${extraRev} extra revision(s)`);
@@ -580,7 +589,8 @@ function updateQuote() {
   currentQuoteText = {
     plan: parts.join(', '),
     reels: String(qty),
-    total: `₹${total.toLocaleString('en-IN')}${plusSuffix}`,
+    total: totalFormatted,
+    advance: advanceFormatted,
     urgent
   };
 }
@@ -591,6 +601,8 @@ const leadError = document.getElementById('leadError');
 const leadSubmitBtn = document.getElementById('leadSubmitBtn');
 const leadUnlocked = document.getElementById('leadUnlocked');
 const leadMathQuestion = document.getElementById('leadMathQuestion');
+const leadUtrInput = document.getElementById('leadUtr');
+const leadPaidCheck = document.getElementById('leadPaidCheck');
 
 let mathA = Math.floor(Math.random() * 6) + 2;
 let mathB = Math.floor(Math.random() * 6) + 2;
@@ -598,10 +610,33 @@ if (leadMathQuestion) {
   leadMathQuestion.textContent = `${mathA} + ${mathB}`;
 }
 
+function syncLeadSubmitGate() {
+  if (!leadSubmitBtn || !leadUtrInput || !leadPaidCheck) return;
+  const utrValid = /^[a-zA-Z0-9]{8,}$/.test(leadUtrInput.value.trim());
+  const ready = utrValid && leadPaidCheck.checked;
+  leadSubmitBtn.disabled = !ready;
+  leadSubmitBtn.textContent = ready
+    ? 'Verify & Unlock WhatsApp / Call'
+    : 'Pay 50% Advance to Unlock Submit';
+}
+
+if (leadUtrInput && leadPaidCheck) {
+  leadUtrInput.addEventListener('input', syncLeadSubmitGate);
+  leadPaidCheck.addEventListener('change', syncLeadSubmitGate);
+  syncLeadSubmitGate();
+}
+
 if (leadForm) {
   leadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     leadError.hidden = true;
+
+    const utr = leadUtrInput.value.trim();
+    if (!leadPaidCheck.checked || !/^[a-zA-Z0-9]{8,}$/.test(utr)) {
+      leadError.textContent = 'Please pay the 50% advance via the scanner and enter a valid UPI UTR / Transaction ID (min 8 characters).';
+      leadError.hidden = false;
+      return;
+    }
 
     const payload = {
       name: document.getElementById('leadName').value.trim(),
@@ -613,6 +648,8 @@ if (leadForm) {
       mathA,
       mathB,
       mathAnswer: document.getElementById('leadMath').value.trim(),
+      utr,
+      paidConfirmed: leadPaidCheck.checked,
       plan: currentQuoteText.plan,
       reels: currentQuoteText.reels,
       total: currentQuoteText.total,
@@ -639,8 +676,7 @@ if (leadForm) {
       leadError.textContent = err.message;
       leadError.hidden = false;
     } finally {
-      leadSubmitBtn.disabled = false;
-      leadSubmitBtn.textContent = 'Verify & Unlock WhatsApp / Call';
+      syncLeadSubmitGate();
     }
   });
 }

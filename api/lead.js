@@ -21,12 +21,20 @@ module.exports = async (req, res) => {
   const urgent = body.urgent ? 'Yes (+30%)' : 'No';
   const footageLink = String(body.footageLink || '').trim();
   const brief = String(body.brief || '').trim();
+  const utr = String(body.utr || '').trim();
+  const paidConfirmed = Boolean(body.paidConfirmed);
   const mathA = Number(body.mathA);
   const mathB = Number(body.mathB);
   const mathAnswer = Number(body.mathAnswer);
 
   const digitsOnly = phone.replace(/\D/g, '');
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const utrOk = /^[a-zA-Z0-9]{8,}$/.test(utr);
+
+  if (!paidConfirmed || !utrOk) {
+    res.status(400).json({ error: '50% advance payment and a valid UPI UTR / Transaction ID (min 8 chars) are required before submitting.' });
+    return;
+  }
 
   if (name.length < 2) {
     res.status(400).json({ error: 'Please enter your full name.' });
@@ -68,7 +76,8 @@ module.exports = async (req, res) => {
           urgent,
           footageLink: footageLink || 'Not provided yet',
           brief,
-          status: 'New Genuine Lead'
+          utr,
+          status: 'Advance Paid (Verify UTR)'
         })
       });
       savedToSheet = sheetRes.ok;
@@ -84,6 +93,7 @@ module.exports = async (req, res) => {
     `• Plan: ${plan}\n` +
     `• Estimated Total: ${total}\n` +
     (footageLink ? `• Footage Link: ${footageLink}\n` : '') +
+    `• 50% Advance UTR: ${utr}\n` +
     `• Brief: ${brief}`
   );
 
