@@ -193,33 +193,6 @@
           </button>
         </div>
 
-        <!-- Centered Zoomed Folder Overlay (opens when a folder card is clicked) -->
-        <div class="folder-overlay" id="folderOverlay" hidden aria-modal="true" role="dialog" aria-labelledby="folderStageTitle">
-          <div class="folder-overlay__backdrop" id="folderOverlayBackdrop"></div>
-          <div class="folder-stage" id="folderStage">
-            <div class="folder-stage__header">
-              <div class="folder-stage__info">
-                <span class="tier-pill" id="folderStageBadge">03 &middot; Premium</span>
-                <h3 class="folder-stage__title" id="folderStageTitle">Premium Edits</h3>
-                <span class="mono-tag" id="folderStageMeta">5 Reels</span>
-              </div>
-              <div class="mac-controls" role="group" aria-label="Folder window controls">
-                <button type="button" class="mac-btn mac-btn--minimize" id="folderStageMinimize" aria-label="Minimize folder" title="Minimize">
-                  <svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 6h8"/></svg>
-                </button>
-              </div>
-            </div>
-            <div class="carousel-wrap">
-              <button type="button" class="carousel-arrow carousel-arrow--prev" id="stagePrev" aria-label="Previous reels">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-              </button>
-              <div class="video-grid" id="folderStageTrack"></div>
-              <button type="button" class="carousel-arrow carousel-arrow--next" id="stageNext" aria-label="Next reels">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -465,6 +438,34 @@
       </div>
     </div>
   </footer>
+
+  <!-- Centered Zoomed Folder Overlay (opens when a folder card is clicked) -->
+  <div class="folder-overlay" id="folderOverlay" hidden aria-modal="true" role="dialog" aria-labelledby="folderStageTitle">
+    <div class="folder-overlay__backdrop" id="folderOverlayBackdrop"></div>
+    <div class="folder-stage" id="folderStage">
+      <div class="folder-stage__header">
+        <div class="folder-stage__info">
+          <span class="tier-pill" id="folderStageBadge">03 &middot; Premium</span>
+          <h3 class="folder-stage__title" id="folderStageTitle">Premium Edits</h3>
+          <span class="mono-tag" id="folderStageMeta">5 Reels</span>
+        </div>
+        <div class="mac-controls" role="group" aria-label="Folder window controls">
+          <button type="button" class="mac-btn mac-btn--minimize" id="folderStageMinimize" aria-label="Minimize folder" title="Minimize">
+            <svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 6h8"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="carousel-wrap">
+        <button type="button" class="carousel-arrow carousel-arrow--prev" id="stagePrev" aria-label="Previous reels">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="video-grid" id="folderStageTrack"></div>
+        <button type="button" class="carousel-arrow carousel-arrow--next" id="stageNext" aria-label="Next reels">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Cinema Video Lightbox Modal -->
   <div class="modal" id="videoModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">

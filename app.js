@@ -270,6 +270,7 @@ function closeFolderStage() {
   folderCards.forEach((c) => c.classList.remove('is-active'));
 
   if (closeStageTimer) clearTimeout(closeStageTimer);
+  document.body.classList.remove('has-folder-open');
   folderOverlay.classList.remove('is-open');
   folderStage.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s ease';
   folderStage.style.transform = getFolderFlipTransform(closingTier);
@@ -306,6 +307,7 @@ function openFolderStage(tierKey) {
   renderSlider(tierKey, folderStageTrack);
 
   folderOverlay.hidden = false;
+  document.body.classList.add('has-folder-open');
   document.body.style.overflow = 'hidden';
   folderStage.style.transition = 'none';
   folderStage.style.transform = getFolderFlipTransform(tierKey);
