@@ -541,6 +541,13 @@ const PLAN_CONFIG = {
   pack8: { label: 'Monthly Package (8 Standard Reels)', price: 5200, isPackage: true }
 };
 
+let currentQuoteText = {
+  plan: 'Standard Reel',
+  reels: '1',
+  total: '₹800',
+  urgent: false
+};
+
 function updateQuote() {
   const planKey = quotePlan.value;
   const plan = PLAN_CONFIG[planKey];
@@ -570,13 +577,72 @@ function updateQuote() {
   if (urgent) parts.push('Urgent 24–48h (+30%)');
   summaryNote.textContent = parts.join(' • ');
 
-  const message = encodeURIComponent(
-    `Hi Satyam! I saw your portfolio and would like to book:\n` +
-    `• Plan: ${parts.join(', ')}\n` +
-    `• Estimated Total: ₹${total.toLocaleString('en-IN')}${plusSuffix} (50% advance: ₹${advance.toLocaleString('en-IN')})\n` +
-    `Let's discuss the footage and timeline!`
-  );
-  whatsappQuoteBtn.href = `https://wa.me/918817021023?text=${message}`;
+  currentQuoteText = {
+    plan: parts.join(', '),
+    reels: String(qty),
+    total: `₹${total.toLocaleString('en-IN')}${plusSuffix}`,
+    urgent
+  };
+}
+
+// Genuine Customer Verification Form
+const leadForm = document.getElementById('leadForm');
+const leadError = document.getElementById('leadError');
+const leadSubmitBtn = document.getElementById('leadSubmitBtn');
+const leadUnlocked = document.getElementById('leadUnlocked');
+const leadMathQuestion = document.getElementById('leadMathQuestion');
+
+let mathA = Math.floor(Math.random() * 6) + 2;
+let mathB = Math.floor(Math.random() * 6) + 2;
+if (leadMathQuestion) {
+  leadMathQuestion.textContent = `${mathA} + ${mathB}`;
+}
+
+if (leadForm) {
+  leadForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    leadError.hidden = true;
+
+    const payload = {
+      name: document.getElementById('leadName').value.trim(),
+      phone: document.getElementById('leadPhone').value.trim(),
+      email: document.getElementById('leadEmail').value.trim(),
+      footageLink: document.getElementById('leadFootage').value.trim(),
+      brief: document.getElementById('leadBrief').value.trim(),
+      company_website: document.getElementById('leadHoneypot').value,
+      mathA,
+      mathB,
+      mathAnswer: document.getElementById('leadMath').value.trim(),
+      plan: currentQuoteText.plan,
+      reels: currentQuoteText.reels,
+      total: currentQuoteText.total,
+      urgent: currentQuoteText.urgent
+    };
+
+    leadSubmitBtn.disabled = true;
+    leadSubmitBtn.textContent = 'Verifying...';
+
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Please check your details and try again.');
+      }
+      whatsappQuoteBtn.href = data.whatsappUrl;
+      leadForm.hidden = true;
+      leadUnlocked.hidden = false;
+    } catch (err) {
+      leadError.textContent = err.message;
+      leadError.hidden = false;
+    } finally {
+      leadSubmitBtn.disabled = false;
+      leadSubmitBtn.textContent = 'Verify & Unlock WhatsApp / Call';
+    }
+  });
 }
 
 [quotePlan, quoteQty, quoteRevisions, quoteUrgent].forEach((el) => {

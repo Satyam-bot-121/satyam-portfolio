@@ -1,0 +1,97 @@
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'Method not allowed' });
+    return;
+  }
+
+  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+
+  // Honeypot anti-bot check
+  if (body.company_website) {
+    res.status(400).json({ error: 'Spam detected.' });
+    return;
+  }
+
+  const name = String(body.name || '').trim();
+  const phone = String(body.phone || '').trim();
+  const email = String(body.email || '').trim();
+  const plan = String(body.plan || '').trim();
+  const reels = String(body.reels || '1').trim();
+  const total = String(body.total || '').trim();
+  const urgent = body.urgent ? 'Yes (+30%)' : 'No';
+  const footageLink = String(body.footageLink || '').trim();
+  const brief = String(body.brief || '').trim();
+  const mathA = Number(body.mathA);
+  const mathB = Number(body.mathB);
+  const mathAnswer = Number(body.mathAnswer);
+
+  const digitsOnly = phone.replace(/\D/g, '');
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  if (name.length < 2) {
+    res.status(400).json({ error: 'Please enter your full name.' });
+    return;
+  }
+  if (digitsOnly.length < 10 || digitsOnly.length > 15) {
+    res.status(400).json({ error: 'Please enter a valid 10-digit WhatsApp / phone number.' });
+    return;
+  }
+  if (!emailOk) {
+    res.status(400).json({ error: 'Please enter a valid email address.' });
+    return;
+  }
+  if (brief.length < 10) {
+    res.status(400).json({ error: 'Please add a short project brief (at least 10 characters).' });
+    return;
+  }
+  if (!Number.isFinite(mathA) || !Number.isFinite(mathB) || mathA + mathB !== mathAnswer) {
+    res.status(400).json({ error: 'Human verification answer is incorrect. Please try again.' });
+    return;
+  }
+
+  const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL;
+  let savedToSheet = false;
+
+  if (webhookUrl) {
+    try {
+      const sheetRes = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          timestamp: new Date().toISOString(),
+          name,
+          phone,
+          email,
+          plan,
+          reels,
+          total,
+          urgent,
+          footageLink: footageLink || 'Not provided yet',
+          brief,
+          status: 'New Genuine Lead'
+        })
+      });
+      savedToSheet = sheetRes.ok;
+    } catch (_) {
+      savedToSheet = false;
+    }
+  }
+
+  const waText = encodeURIComponent(
+    `Hi Satyam! I submitted my verified project inquiry:\n` +
+    `• Name: ${name}\n` +
+    `• WhatsApp: ${phone}\n` +
+    `• Plan: ${plan}\n` +
+    `• Estimated Total: ${total}\n` +
+    (footageLink ? `• Footage Link: ${footageLink}\n` : '') +
+    `• Brief: ${brief}`
+  );
+
+  res.status(200).json({
+    ok: true,
+    savedToSheet,
+    whatsappUrl: `https://wa.me/918817021023?text=${waText}`,
+    phoneDisplay: '+91 88170 21023',
+    phoneHref: 'tel:+918817021023'
+  });
+};
