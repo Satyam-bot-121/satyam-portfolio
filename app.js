@@ -712,7 +712,7 @@ function syncLeadSubmitGate() {
   const ready = utrValid && leadPaidCheck.checked;
   leadSubmitBtn.disabled = !ready;
   leadSubmitBtn.textContent = ready
-    ? 'Verify & Unlock WhatsApp / Call'
+    ? 'Verify & Continue to WhatsApp'
     : 'Pay 50% Advance to Unlock Submit';
 }
 
