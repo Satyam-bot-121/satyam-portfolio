@@ -165,7 +165,6 @@ const folderStageBadge = document.getElementById('folderStageBadge');
 const folderStageTitle = document.getElementById('folderStageTitle');
 const folderStageMeta = document.getElementById('folderStageMeta');
 const folderStageTrack = document.getElementById('folderStageTrack');
-const folderStageClose = document.getElementById('folderStageClose');
 const folderStageMinimize = document.getElementById('folderStageMinimize');
 const stagePrev = document.getElementById('stagePrev');
 const stageNext = document.getElementById('stageNext');
@@ -237,7 +236,7 @@ function renderSlider(tierKey, container) {
     }
     const open = () => {
       visibleVideos = tierVideos;
-      openModal(idx);
+      openModal(idx, card);
     };
     card.addEventListener('click', open);
     card.addEventListener('keydown', (e) => {
@@ -323,7 +322,6 @@ folderCards.forEach((card) => {
   card.addEventListener('click', () => openFolderStage(card.dataset.openFolder));
 });
 
-folderStageClose.addEventListener('click', closeFolderStage);
 if (folderStageMinimize) {
   folderStageMinimize.addEventListener('click', closeFolderStage);
 }
@@ -377,7 +375,29 @@ function renderUpNextQueue() {
   });
 }
 
-function openModal(index) {
+let lastVideoSourceEl = null;
+let closeVideoTimer = null;
+
+function getElementFlipTransform(sourceEl, targetEl) {
+  if (!sourceEl || !targetEl) return 'translate(0, 12px) scale(0.84)';
+  const srcRect = sourceEl.getBoundingClientRect();
+  const tgtRect = targetEl.getBoundingClientRect();
+  if (!srcRect.width || !tgtRect.width || !tgtRect.height) return 'translate(0, 12px) scale(0.84)';
+  const dx = (srcRect.left + srcRect.width / 2) - (tgtRect.left + tgtRect.width / 2);
+  const dy = (srcRect.top + srcRect.height / 2) - (tgtRect.top + tgtRect.height / 2);
+  const sx = Math.max(0.2, Math.min(0.95, srcRect.width / tgtRect.width));
+  const sy = Math.max(0.18, Math.min(0.95, srcRect.height / tgtRect.height));
+  return `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+}
+
+function openModal(index, sourceEl = null) {
+  if (closeVideoTimer) {
+    clearTimeout(closeVideoTimer);
+    closeVideoTimer = null;
+  }
+  const wasAlreadyOpen = modal.classList.contains('is-open');
+  if (sourceEl) lastVideoSourceEl = sourceEl;
+
   currentModalIndex = (index + visibleVideos.length) % visibleVideos.length;
   const video = visibleVideos[currentModalIndex];
   const dialog = modal.querySelector('.modal__dialog');
@@ -392,16 +412,44 @@ function openModal(index) {
   modalDriveLink.href = `https://drive.google.com/file/d/${video.id}/view`;
   modalBookBtn.dataset.tier = video.tier;
   renderUpNextQueue();
+
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+
+  if (!wasAlreadyOpen && lastVideoSourceEl) {
+    dialog.style.transition = 'none';
+    dialog.style.transform = getElementFlipTransform(lastVideoSourceEl, dialog);
+    dialog.style.opacity = '0.15';
+    void dialog.offsetWidth;
+
+    dialog.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+    dialog.style.transform = 'translate(0, 0) scale(1, 1)';
+    dialog.style.opacity = '1';
+  }
 }
 
 function closeModal() {
+  if (!modal.classList.contains('is-open')) return;
+  const dialog = modal.querySelector('.modal__dialog');
+  const targetCard = folderStageTrack.querySelector(`[data-index="${currentModalIndex}"]`) || lastVideoSourceEl;
+
   modal.classList.remove('is-open');
-  modal.setAttribute('aria-hidden', 'true');
-  modalIframe.src = '';
-  document.body.style.overflow = '';
+  dialog.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s ease';
+  dialog.style.transform = getElementFlipTransform(targetCard, dialog);
+  dialog.style.opacity = '0';
+
+  if (closeVideoTimer) clearTimeout(closeVideoTimer);
+  closeVideoTimer = setTimeout(() => {
+    modal.setAttribute('aria-hidden', 'true');
+    modalIframe.src = '';
+    dialog.style.transform = '';
+    dialog.style.opacity = '';
+    dialog.style.transition = '';
+    if (folderOverlay.hidden) {
+      document.body.style.overflow = '';
+    }
+  }, 300);
 }
 
 modalClose.addEventListener('click', closeModal);
@@ -418,7 +466,7 @@ spotlightCard.addEventListener('click', () => {
   const premiumVideos = PORTFOLIO_VIDEOS.filter((v) => v.tier === 'premium');
   visibleVideos = premiumVideos;
   const blinkitIdx = premiumVideos.findIndex((v) => v.id === '1IeA3iTN4mOCsCWu73KRqnrgjcr2zlC1t');
-  openModal(blinkitIdx >= 0 ? blinkitIdx : 0);
+  openModal(blinkitIdx >= 0 ? blinkitIdx : 0, spotlightCard);
 });
 
 // Jump from Rates to Portfolio filter
