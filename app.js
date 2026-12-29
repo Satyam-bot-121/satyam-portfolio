@@ -603,12 +603,33 @@ function updateQuote() {
 
 // Genuine Customer Verification Form
 const leadForm = document.getElementById('leadForm');
+const revealBookingFormBtn = document.getElementById('revealBookingFormBtn');
 const leadError = document.getElementById('leadError');
 const leadSubmitBtn = document.getElementById('leadSubmitBtn');
 const leadUnlocked = document.getElementById('leadUnlocked');
 const leadMathQuestion = document.getElementById('leadMathQuestion');
 const leadUtrInput = document.getElementById('leadUtr');
 const leadPaidCheck = document.getElementById('leadPaidCheck');
+
+function revealLeadForm() {
+  if (!leadForm || !leadUnlocked.hidden) return;
+  leadForm.hidden = false;
+  if (revealBookingFormBtn) revealBookingFormBtn.hidden = true;
+}
+
+if (revealBookingFormBtn) {
+  revealBookingFormBtn.addEventListener('click', () => {
+    revealLeadForm();
+    const nameInput = document.getElementById('leadName');
+    if (nameInput) nameInput.focus();
+  });
+}
+
+document.querySelectorAll('a[href="#estimator"]').forEach((link) => {
+  link.addEventListener('click', () => {
+    revealLeadForm();
+  });
+});
 
 let mathA = Math.floor(Math.random() * 6) + 2;
 let mathB = Math.floor(Math.random() * 6) + 2;
@@ -709,6 +730,7 @@ if (leadForm) {
 function selectPlanAndScroll(planKey) {
   quotePlan.value = planKey;
   updateQuote();
+  revealLeadForm();
   document.getElementById('estimator').scrollIntoView({ behavior: 'smooth' });
 }
 
