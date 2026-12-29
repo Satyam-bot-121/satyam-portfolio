@@ -458,9 +458,18 @@ function closeModal() {
   const targetCard = folderStageTrack.querySelector(`[data-index="${currentModalIndex}"]`) || lastVideoSourceEl;
 
   modal.classList.remove('is-open');
-  dialog.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s ease';
+  dialog.style.transition = 'none';
+  dialog.style.transform = 'translate(0, 0) scale(1, 1)';
+  dialog.style.opacity = '1';
+  void dialog.offsetWidth;
+
+  dialog.style.transition = 'transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.34s ease 0.08s';
   dialog.style.transform = getElementFlipTransform(targetCard, dialog);
   dialog.style.opacity = '0';
+
+  if (targetCard) {
+    targetCard.classList.add('is-receiving');
+  }
 
   if (closeVideoTimer) clearTimeout(closeVideoTimer);
   closeVideoTimer = setTimeout(() => {
@@ -469,10 +478,13 @@ function closeModal() {
     dialog.style.transform = '';
     dialog.style.opacity = '';
     dialog.style.transition = '';
+    if (targetCard) {
+      targetCard.classList.remove('is-receiving');
+    }
     if (folderOverlay.hidden) {
       document.body.style.overflow = '';
     }
-  }, 300);
+  }, 430);
 }
 
 modalClose.addEventListener('click', closeModal);
