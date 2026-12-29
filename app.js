@@ -492,7 +492,9 @@ modalBackdrop.addEventListener('click', closeModal);
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (modal.classList.contains('is-open')) {
+    if (bookingModal && bookingModal.classList.contains('is-open')) {
+      closeBookingModal();
+    } else if (modal.classList.contains('is-open')) {
       closeModal();
     } else if (!folderOverlay.hidden) {
       closeFolderStage();
@@ -611,23 +613,52 @@ const leadMathQuestion = document.getElementById('leadMathQuestion');
 const leadUtrInput = document.getElementById('leadUtr');
 const leadPaidCheck = document.getElementById('leadPaidCheck');
 
+const bookingModal = document.getElementById('bookingModal');
+const bookingModalBackdrop = document.getElementById('bookingModalBackdrop');
+const bookingModalClose = document.getElementById('bookingModalClose');
+const bookingModalPlanBadge = document.getElementById('bookingModalPlanBadge');
+
+function openBookingModal() {
+  if (!bookingModal) return;
+  if (bookingModalPlanBadge) {
+    bookingModalPlanBadge.textContent = `${currentQuoteText.plan} • ${currentQuoteText.advance} Advance`;
+  }
+  bookingModal.classList.add('is-open');
+  bookingModal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  const nameInput = document.getElementById('leadName');
+  if (nameInput && leadUnlocked.hidden) {
+    setTimeout(() => nameInput.focus(), 120);
+  }
+}
+
+function closeBookingModal() {
+  if (!bookingModal) return;
+  bookingModal.classList.remove('is-open');
+  bookingModal.setAttribute('aria-hidden', 'true');
+  if (!modal.classList.contains('is-open') && folderOverlay.hidden) {
+    document.body.style.overflow = '';
+  }
+}
+
 function revealLeadForm() {
-  if (!leadForm || !leadUnlocked.hidden) return;
-  leadForm.hidden = false;
-  if (revealBookingFormBtn) revealBookingFormBtn.hidden = true;
+  openBookingModal();
 }
 
 if (revealBookingFormBtn) {
-  revealBookingFormBtn.addEventListener('click', () => {
-    revealLeadForm();
-    const nameInput = document.getElementById('leadName');
-    if (nameInput) nameInput.focus();
-  });
+  revealBookingFormBtn.addEventListener('click', openBookingModal);
+}
+if (bookingModalClose) {
+  bookingModalClose.addEventListener('click', closeBookingModal);
+}
+if (bookingModalBackdrop) {
+  bookingModalBackdrop.addEventListener('click', closeBookingModal);
 }
 
 document.querySelectorAll('a[href="#estimator"]').forEach((link) => {
-  link.addEventListener('click', () => {
-    revealLeadForm();
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    openBookingModal();
   });
 });
 

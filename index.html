@@ -367,89 +367,6 @@
             <button type="button" class="btn btn--gold btn--full" id="revealBookingFormBtn">
               Book an Edit
             </button>
-
-            <!-- Genuine Customer Verification Form (shown when Book an Edit is clicked) -->
-            <form class="lead-form" id="leadForm" hidden novalidate>
-              <div class="lead-form__title">Verify &amp; Unlock Direct Contact</div>
-              <input type="text" name="company_website" id="leadHoneypot" class="hp-field" tabindex="-1" autocomplete="off" />
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="leadName">Your Name *</label>
-                  <input type="text" id="leadName" class="input-control" placeholder="Rahul Sharma" required />
-                </div>
-                <div class="form-group">
-                  <label for="leadPhone">WhatsApp Number *</label>
-                  <input type="tel" id="leadPhone" class="input-control" placeholder="+91 98XXXXXXXX" required />
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="leadEmail">Email *</label>
-                  <input type="email" id="leadEmail" class="input-control" placeholder="you@example.com" required />
-                </div>
-                <div class="form-group">
-                  <label for="leadFootage">Footage Link (Drive/Optional)</label>
-                  <input type="url" id="leadFootage" class="input-control" placeholder="https://drive.google.com/..." />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="leadBrief">Project Brief *</label>
-                <textarea id="leadBrief" class="input-control input-textarea" rows="2" placeholder="Describe your reel style, deadline, or reference..." required></textarea>
-              </div>
-
-              <div class="form-group">
-                <label for="leadMath">Human Check: What is <strong id="leadMathQuestion">4 + 3</strong>? *</label>
-                <input type="number" id="leadMath" class="input-control" placeholder="Enter answer" required />
-              </div>
-
-              <div class="scanner-box">
-                <div class="scanner-box__qr">
-                  <img src="scanner.jpg" alt="Scan to pay 50% advance via UPI" />
-                </div>
-                <div class="scanner-box__info">
-                  <span class="scanner-box__eyebrow">Step 1 &bull; Pay 50% Advance</span>
-                  <div class="scanner-box__amount" id="scannerAdvanceAmount">₹400</div>
-                  <p class="scanner-box__desc">Scan or pay to <strong>8817021023@upi</strong>. Form submits only after advance payment.</p>
-                  <div class="scanner-box__actions">
-                    <a id="upiDeepLink" href="upi://pay?pa=8817021023@upi&pn=Satyam%20Singh&am=400&cu=INR" class="btn btn--outline btn--xs">Open UPI App</a>
-                    <button type="button" id="copyUpiBtn" class="btn btn--ghost btn--xs">Copy UPI ID</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="leadUtr">UPI Transaction ID / UTR Number *</label>
-                <input type="text" id="leadUtr" class="input-control" placeholder="e.g. 436128904512 (min 8 chars)" minlength="8" required />
-              </div>
-
-              <label class="toggle-row toggle-row--compact">
-                <input type="checkbox" id="leadPaidCheck" required />
-                <span>I have paid the 50% advance (<strong id="leadPaidAmountText">₹400</strong>) *</span>
-              </label>
-
-              <p class="lead-error" id="leadError" hidden></p>
-
-              <button type="submit" class="btn btn--gold btn--full" id="leadSubmitBtn" disabled>
-                Pay 50% Advance to Unlock Submit
-              </button>
-            </form>
-
-            <!-- Unlocked Direct Contact (shown after verification) -->
-            <div class="lead-unlocked" id="leadUnlocked" hidden>
-              <div class="lead-unlocked__badge">&#10003; Verified &amp; Saved</div>
-              <p class="lead-unlocked__text">Your project brief is logged. Reach Satyam directly below:</p>
-              <a id="whatsappQuoteBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--gold btn--full">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.94 9.94 0 0 0-8.46 15.16L2 22l5-1.53A9.96 9.96 0 1 0 12.04 2Zm5.8 14.08c-.25.7-1.45 1.34-2 1.42-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.3-5.07-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.6-.37.8-.37h.58c.19 0 .44-.07.69.53.25.61.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.53-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.02 2.12 1.34 2.42 1.49.3.15.48.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.68-.15.27.1 1.75.83 2.05.98.3.15.5.22.58.35.07.12.07.72-.18 1.42Z"/></svg>
-                <span>Open WhatsApp with Brief</span>
-              </a>
-              <a id="unlockedPhoneBtn" href="tel:+918817021023" class="btn btn--outline btn--full">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                <span>Call +91 88170 21023</span>
-              </a>
-            </div>
           </div>
         </div>
       </div>
@@ -577,6 +494,102 @@
             <span>Open in Drive</span>
           </a>
           <button id="modalBookBtn" class="btn btn--gold btn--sm">Book This Style</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Booking & Verification Modal (not shown on main page) -->
+  <div class="modal" id="bookingModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+    <div class="modal__backdrop" id="bookingModalBackdrop"></div>
+    <div class="modal__dialog modal__dialog--booking">
+      <div class="modal__header">
+        <div>
+          <span class="tier-pill tier-pill--premium" id="bookingModalPlanBadge">Standard Reel &times; 1</span>
+          <h3 class="modal__title" id="bookingModalTitle">Book Your Edit &amp; Pay 50% Advance</h3>
+        </div>
+        <button class="modal__close" id="bookingModalClose" aria-label="Close booking form">&times;</button>
+      </div>
+
+      <div class="booking-modal__body">
+        <form class="lead-form" id="leadForm" novalidate>
+          <input type="text" name="company_website" id="leadHoneypot" class="hp-field" tabindex="-1" autocomplete="off" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="leadName">Your Name *</label>
+              <input type="text" id="leadName" class="input-control" placeholder="Rahul Sharma" required />
+            </div>
+            <div class="form-group">
+              <label for="leadPhone">WhatsApp Number *</label>
+              <input type="tel" id="leadPhone" class="input-control" placeholder="+91 98XXXXXXXX" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="leadEmail">Email *</label>
+              <input type="email" id="leadEmail" class="input-control" placeholder="you@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="leadFootage">Footage Link (Drive/Optional)</label>
+              <input type="url" id="leadFootage" class="input-control" placeholder="https://drive.google.com/..." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="leadBrief">Project Brief *</label>
+            <textarea id="leadBrief" class="input-control input-textarea" rows="2" placeholder="Describe your reel style, deadline, or reference..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="leadMath">Human Check: What is <strong id="leadMathQuestion">4 + 3</strong>? *</label>
+            <input type="number" id="leadMath" class="input-control" placeholder="Enter answer" required />
+          </div>
+
+          <div class="scanner-box">
+            <div class="scanner-box__qr">
+              <img src="scanner.jpg" alt="Scan to pay 50% advance via UPI" />
+            </div>
+            <div class="scanner-box__info">
+              <span class="scanner-box__eyebrow">Step 1 &bull; Pay 50% Advance</span>
+              <div class="scanner-box__amount" id="scannerAdvanceAmount">₹400</div>
+              <p class="scanner-box__desc">Scan or pay to <strong>8817021023@upi</strong>. Form submits only after advance payment.</p>
+              <div class="scanner-box__actions">
+                <a id="upiDeepLink" href="upi://pay?pa=8817021023@upi&pn=Satyam%20Singh&am=400&cu=INR" class="btn btn--outline btn--xs">Open UPI App</a>
+                <button type="button" id="copyUpiBtn" class="btn btn--ghost btn--xs">Copy UPI ID</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="leadUtr">UPI Transaction ID / UTR Number *</label>
+            <input type="text" id="leadUtr" class="input-control" placeholder="e.g. 436128904512 (min 8 chars)" minlength="8" required />
+          </div>
+
+          <label class="toggle-row toggle-row--compact">
+            <input type="checkbox" id="leadPaidCheck" required />
+            <span>I have paid the 50% advance (<strong id="leadPaidAmountText">₹400</strong>) *</span>
+          </label>
+
+          <p class="lead-error" id="leadError" hidden></p>
+
+          <button type="submit" class="btn btn--gold btn--full" id="leadSubmitBtn" disabled>
+            Pay 50% Advance to Unlock Submit
+          </button>
+        </form>
+
+        <div class="lead-unlocked" id="leadUnlocked" hidden>
+          <div class="lead-unlocked__badge">&#10003; Verified &amp; Saved</div>
+          <p class="lead-unlocked__text">Your project brief is logged. Reach Satyam directly below:</p>
+          <a id="whatsappQuoteBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn--gold btn--full">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.94 9.94 0 0 0-8.46 15.16L2 22l5-1.53A9.96 9.96 0 1 0 12.04 2Zm5.8 14.08c-.25.7-1.45 1.34-2 1.42-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.3-5.07-4.5-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.6-.37.8-.37h.58c.19 0 .44-.07.69.53.25.61.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.53-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.02 2.12 1.34 2.42 1.49.3.15.48.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.68-.15.27.1 1.75.83 2.05.98.3.15.5.22.58.35.07.12.07.72-.18 1.42Z"/></svg>
+            <span>Open WhatsApp with Brief</span>
+          </a>
+          <a id="unlockedPhoneBtn" href="tel:+918817021023" class="btn btn--outline btn--full">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>Call +91 88170 21023</span>
+          </a>
         </div>
       </div>
     </div>
