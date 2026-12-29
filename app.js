@@ -325,8 +325,12 @@ folderCards.forEach((card) => {
 if (folderStageMinimize) {
   folderStageMinimize.addEventListener('click', closeFolderStage);
 }
-if (folderOverlayBackdrop) {
-  folderOverlayBackdrop.addEventListener('click', closeFolderStage);
+if (folderOverlay) {
+  folderOverlay.addEventListener('click', (e) => {
+    if (e.target === folderOverlay || e.target === folderOverlayBackdrop) {
+      closeFolderStage();
+    }
+  });
 }
 
 if (stagePrev && stageNext) {
@@ -459,8 +463,15 @@ modalClose.addEventListener('click', closeModal);
 modalBackdrop.addEventListener('click', closeModal);
 
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (modal.classList.contains('is-open')) {
+      closeModal();
+    } else if (!folderOverlay.hidden) {
+      closeFolderStage();
+    }
+    return;
+  }
   if (!modal.classList.contains('is-open')) return;
-  if (e.key === 'Escape') closeModal();
   if (e.key === 'ArrowLeft') openModal(currentModalIndex - 1);
   if (e.key === 'ArrowRight') openModal(currentModalIndex + 1);
 });
