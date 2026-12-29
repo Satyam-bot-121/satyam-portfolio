@@ -1,3 +1,6 @@
+// PayU Payment Link — paste your PayU Payment Link / Button URL (e.g. https://pmny.in/...)
+const PAYU_PAYMENT_URL = '';
+
 // Portfolio data sourced directly from Google Drive: "Satyam's Portfolio"
 const PORTFOLIO_VIDEOS = [
   // 01 - Basic (₹400)
@@ -293,6 +296,8 @@ const summaryNote = document.getElementById('summaryNote');
 const summaryAdvance = document.getElementById('summaryAdvance');
 const summaryBalance = document.getElementById('summaryBalance');
 const whatsappQuoteBtn = document.getElementById('whatsappQuoteBtn');
+const payuPayBtn = document.getElementById('payuPayBtn');
+const payuHint = document.getElementById('payuHint');
 
 const PLAN_CONFIG = {
   basic: { label: 'Basic Reel', price: 400, isPackage: false },
@@ -331,6 +336,10 @@ function updateQuote() {
   if (urgent) parts.push('Urgent 24–48h (+30%)');
   summaryNote.textContent = parts.join(' • ');
 
+  if (payuPayBtn) {
+    payuPayBtn.textContent = `Pay 50% Advance (₹${advance.toLocaleString('en-IN')}${plusSuffix}) via PayU`;
+  }
+
   const message = encodeURIComponent(
     `Hi Satyam! I saw your portfolio and would like to book:\n` +
     `• Plan: ${parts.join(', ')}\n` +
@@ -364,6 +373,19 @@ modalBookBtn.addEventListener('click', () => {
   closeModal();
   selectPlanAndScroll(tier);
 });
+
+// PayU Payment Button
+if (payuPayBtn) {
+  payuPayBtn.addEventListener('click', () => {
+    if (PAYU_PAYMENT_URL) {
+      window.open(PAYU_PAYMENT_URL, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    payuHint.hidden = false;
+    payuHint.innerHTML =
+      'PayU Payment Link is not configured yet. Add your PayU link (<code>PAYU_PAYMENT_URL</code>) in <code>app.js</code>, or send your booking on WhatsApp below.';
+  });
+}
 
 // Initialize
 renderVideos('all');
