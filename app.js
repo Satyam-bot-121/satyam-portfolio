@@ -306,6 +306,15 @@ function setActiveTab(filter) {
 }
 
 let autoNextTimer = null;
+let autoPlayEnabled = true;
+
+function syncAutoPlayButton() {
+  if (!autoNextBtn) return;
+  autoNextBtn.textContent = autoPlayEnabled ? 'Auto-Play: ON' : 'Auto-Play: OFF';
+  autoNextBtn.setAttribute('aria-pressed', String(autoPlayEnabled));
+  autoNextBtn.classList.toggle('btn--gold', autoPlayEnabled);
+  autoNextBtn.classList.toggle('btn--outline', !autoPlayEnabled);
+}
 
 function cancelAutoNextCountdown() {
   if (autoNextTimer) {
@@ -385,9 +394,13 @@ function openModal(index) {
   modalDriveLink.href = `https://drive.google.com/file/d/${video.id}/view`;
   modalBookBtn.dataset.tier = video.tier;
   renderUpNextQueue();
+  syncAutoPlayButton();
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+  if (autoPlayEnabled && visibleVideos.length > 1) {
+    startAutoNextCountdown();
+  }
 }
 
 function closeModal() {
@@ -400,8 +413,20 @@ function closeModal() {
 
 modalClose.addEventListener('click', closeModal);
 modalBackdrop.addEventListener('click', closeModal);
-autoNextBtn.addEventListener('click', startAutoNextCountdown);
-upNextCancelBtn.addEventListener('click', cancelAutoNextCountdown);
+autoNextBtn.addEventListener('click', () => {
+  autoPlayEnabled = !autoPlayEnabled;
+  syncAutoPlayButton();
+  if (autoPlayEnabled) {
+    startAutoNextCountdown();
+  } else {
+    cancelAutoNextCountdown();
+  }
+});
+upNextCancelBtn.addEventListener('click', () => {
+  autoPlayEnabled = false;
+  syncAutoPlayButton();
+  cancelAutoNextCountdown();
+});
 
 document.addEventListener('keydown', (e) => {
   if (!modal.classList.contains('is-open')) return;
