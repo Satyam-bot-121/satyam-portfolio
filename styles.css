@@ -105,19 +105,12 @@ body {
   color: var(--text);
 }
 
-.brand__monogram {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-  color: #0b0c10;
-  background: linear-gradient(135deg, var(--gold-bright), #b88924);
-  box-shadow: 0 0 24px rgba(229, 184, 75, 0.25);
+.brand__logo {
+  height: 44px;
+  width: auto;
+  border-radius: 8px;
+  object-fit: contain;
+  display: block;
 }
 
 .brand__text {
