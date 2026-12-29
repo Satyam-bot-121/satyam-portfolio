@@ -228,10 +228,7 @@ function renderSlider(tierKey, container) {
     if (img) {
       img.addEventListener('load', () => {
         if (img.naturalWidth && img.naturalHeight) {
-          const isPortrait = img.naturalHeight > img.naturalWidth;
-          thumb.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
-          video.isPortrait = isPortrait;
-          card.classList.toggle('video-card--landscape', !isPortrait);
+          video.isPortrait = img.naturalHeight > img.naturalWidth;
         }
       });
     }
