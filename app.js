@@ -157,13 +157,15 @@ const PORTFOLIO_VIDEOS = [
   }
 ];
 
-const filterTabs = document.querySelectorAll('.filter-tab');
-const tierBlocks = document.querySelectorAll('[data-tier-block]');
-const sliderContainers = {
-  basic: document.getElementById('sliderBasic'),
-  standard: document.getElementById('sliderStandard'),
-  premium: document.getElementById('sliderPremium')
-};
+const folderCards = document.querySelectorAll('[data-open-folder]');
+const folderStage = document.getElementById('folderStage');
+const folderStageBadge = document.getElementById('folderStageBadge');
+const folderStageTitle = document.getElementById('folderStageTitle');
+const folderStageMeta = document.getElementById('folderStageMeta');
+const folderStageTrack = document.getElementById('folderStageTrack');
+const folderStageClose = document.getElementById('folderStageClose');
+const stagePrev = document.getElementById('stagePrev');
+const stageNext = document.getElementById('stageNext');
 const modal = document.getElementById('videoModal');
 const modalBackdrop = document.getElementById('modalBackdrop');
 const modalClose = document.getElementById('modalClose');
@@ -176,12 +178,19 @@ const modalNext = document.getElementById('modalNext');
 const modalBookBtn = document.getElementById('modalBookBtn');
 const spotlightCard = document.getElementById('spotlightCard');
 
-let activeFilter = 'all';
+const FOLDER_META = {
+  basic: { badge: '01 · Basic', title: 'Basic Edits', meta: '₹400 / reel • 2 Reels' },
+  standard: { badge: '02 · Standard', title: 'Standard Edits', meta: '₹800 / reel • 8 Reels' },
+  premium: { badge: '03 · Premium', title: 'Premium Edits', meta: '₹1,800+ / reel • 5 Reels' }
+};
+
+let activeFolder = null;
 let visibleVideos = [...PORTFOLIO_VIDEOS];
 let currentModalIndex = 0;
 
 function renderSlider(tierKey, container) {
   const tierVideos = PORTFOLIO_VIDEOS.filter((v) => v.tier === tierKey);
+  visibleVideos = tierVideos;
   container.innerHTML = tierVideos.map((video, idx) => `
     <article class="video-card" data-index="${idx}" style="--card-idx: ${idx}" tabindex="0" role="button" aria-label="Play ${video.title}">
       <div class="video-card__thumb">
@@ -208,6 +217,8 @@ function renderSlider(tierKey, container) {
       </div>
     </article>
   `).join('');
+
+  container.scrollTo({ left: 0, behavior: 'smooth' });
 
   container.querySelectorAll('.video-card').forEach((card) => {
     const idx = Number(card.dataset.index);
@@ -238,49 +249,52 @@ function renderSlider(tierKey, container) {
   });
 }
 
-function openTierBlock(tierKey, forceOpen = false) {
-  const block = document.querySelector(`[data-tier-block="${tierKey}"]`);
-  if (!block) return;
-  const toggleBtn = block.querySelector('.tier-slider-block__toggle');
-  const body = block.querySelector('.tier-slider-block__body');
-  const container = sliderContainers[tierKey];
-  const willOpen = forceOpen ? true : !block.classList.contains('is-open');
-
-  block.classList.toggle('is-open', willOpen);
-  toggleBtn.setAttribute('aria-expanded', String(willOpen));
-  body.hidden = !willOpen;
-
-  if (willOpen && container && !container.dataset.rendered) {
-    renderSlider(tierKey, container);
-    container.dataset.rendered = 'true';
-  }
+function closeFolderStage() {
+  activeFolder = null;
+  folderStage.hidden = true;
+  folderCards.forEach((c) => c.classList.remove('is-active'));
 }
 
-tierBlocks.forEach((block) => {
-  const toggleBtn = block.querySelector('.tier-slider-block__toggle');
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', () => openTierBlock(block.dataset.tierBlock));
+function openFolderStage(tierKey) {
+  if (activeFolder === tierKey && !folderStage.hidden) {
+    closeFolderStage();
+    return;
   }
+  activeFolder = tierKey;
+  const info = FOLDER_META[tierKey];
+  folderCards.forEach((c) => c.classList.toggle('is-active', c.dataset.openFolder === tierKey));
+  folderStageBadge.textContent = info.badge;
+  folderStageBadge.className = `tier-pill tier-pill--${tierKey}`;
+  folderStageTitle.textContent = info.title;
+  folderStageMeta.textContent = info.meta;
+
+  folderStage.hidden = false;
+  folderStage.style.animation = 'none';
+  void folderStage.offsetWidth;
+  folderStage.style.animation = '';
+
+  renderSlider(tierKey, folderStageTrack);
+}
+
+folderCards.forEach((card) => {
+  card.addEventListener('click', () => openFolderStage(card.dataset.openFolder));
 });
+
+folderStageClose.addEventListener('click', closeFolderStage);
+
+if (stagePrev && stageNext) {
+  const step = () => Math.max(280, Math.round(folderStageTrack.clientWidth * 0.72));
+  stagePrev.addEventListener('click', () => folderStageTrack.scrollBy({ left: -step(), behavior: 'smooth' }));
+  stageNext.addEventListener('click', () => folderStageTrack.scrollBy({ left: step(), behavior: 'smooth' }));
+}
 
 function renderVideos() {
-  // Keep all three folder blocks collapsed initially until clicked
+  // Folders start minimized until clicked
 }
 
-document.querySelectorAll('[data-carousel-target]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const target = document.getElementById(btn.dataset.carouselTarget);
-    if (!target) return;
-    const dir = Number(btn.dataset.carouselDir || 1);
-    const step = Math.max(280, Math.round(target.clientWidth * 0.72));
-    target.scrollBy({ left: dir * step, behavior: 'smooth' });
-  });
-});
-
 function setActiveTab(filter) {
-  activeFilter = filter;
-  if (filter && filter !== 'all') {
-    openTierBlock(filter, true);
+  if (filter && filter !== 'all' && FOLDER_META[filter]) {
+    openFolderStage(filter);
   }
 }
 
