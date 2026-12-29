@@ -87,14 +87,14 @@ module.exports = async (req, res) => {
   }
 
   const waText = encodeURIComponent(
-    `Hi Satyam! I submitted my verified project inquiry:\n` +
+    `Hi Satyam! 👋 I've completed the 50% advance payment and submitted my project inquiry on SatyamEditz.\n\n` +
     `• Name: ${name}\n` +
-    `• WhatsApp: ${phone}\n` +
     `• Plan: ${plan}\n` +
     `• Estimated Total: ${total}\n` +
-    (footageLink ? `• Footage Link: ${footageLink}\n` : '') +
     `• 50% Advance UTR: ${utr}\n` +
-    `• Brief: ${brief}`
+    (footageLink ? `• Footage Link: ${footageLink}\n` : '') +
+    `• Brief: ${brief}\n\n` +
+    `Looking forward to working with you!`
   );
 
   res.status(200).json({

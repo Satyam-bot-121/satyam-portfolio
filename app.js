@@ -779,10 +779,16 @@ if (leadForm) {
       if (!res.ok) {
         throw new Error(data.error || 'Please check your details and try again.');
       }
+      const whatsappRedirectBtn = document.getElementById('whatsappRedirectBtn');
+      if (whatsappRedirectBtn && data.whatsappUrl) {
+        whatsappRedirectBtn.href = data.whatsappUrl;
+      }
       leadForm.hidden = true;
       leadUnlocked.hidden = false;
       if (data.whatsappUrl) {
-        window.location.href = data.whatsappUrl;
+        setTimeout(() => {
+          window.location.href = data.whatsappUrl;
+        }, 500);
       }
     } catch (err) {
       leadError.textContent = err.message;

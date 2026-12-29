@@ -1199,6 +1199,11 @@ body.has-folder-open .footer {
 }
 
 /* Genuine Customer Lead Form */
+.lead-form[hidden],
+.lead-unlocked[hidden] {
+  display: none;
+}
+
 .lead-form {
   display: flex;
   flex-direction: column;
