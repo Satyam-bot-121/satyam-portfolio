@@ -175,14 +175,40 @@ let activeFilter = 'all';
 let visibleVideos = [...PORTFOLIO_VIDEOS];
 let currentModalIndex = 0;
 
+const carouselPrev = document.getElementById('carouselPrev');
+const carouselNext = document.getElementById('carouselNext');
+
+function getMixedVideos() {
+  const byTier = {
+    premium: PORTFOLIO_VIDEOS.filter((v) => v.tier === 'premium'),
+    standard: PORTFOLIO_VIDEOS.filter((v) => v.tier === 'standard'),
+    basic: PORTFOLIO_VIDEOS.filter((v) => v.tier === 'basic')
+  };
+  const order = ['premium', 'standard', 'basic'];
+  const mixed = [];
+  let added = true;
+  while (added) {
+    added = false;
+    order.forEach((t) => {
+      if (byTier[t].length) {
+        mixed.push(byTier[t].shift());
+        added = true;
+      }
+    });
+  }
+  return mixed;
+}
+
+const MIXED_PORTFOLIO_VIDEOS = getMixedVideos();
+
 function renderVideos(filter) {
   activeFilter = filter;
   visibleVideos = filter === 'all'
-    ? [...PORTFOLIO_VIDEOS]
+    ? [...MIXED_PORTFOLIO_VIDEOS]
     : PORTFOLIO_VIDEOS.filter((v) => v.tier === filter);
 
   videoGrid.innerHTML = visibleVideos.map((video, idx) => `
-    <article class="video-card" data-index="${idx}" tabindex="0" role="button" aria-label="Play ${video.title}">
+    <article class="video-card" data-index="${idx}" style="--card-idx: ${idx}" tabindex="0" role="button" aria-label="Play ${video.title}">
       <div class="video-card__thumb">
         <span class="video-card__top-badge tier-pill tier-pill--${video.tier}">
           ${video.tierLabel} &bull; ${video.rate}
@@ -208,6 +234,8 @@ function renderVideos(filter) {
     </article>
   `).join('');
 
+  videoGrid.scrollTo({ left: 0, behavior: 'smooth' });
+
   videoGrid.querySelectorAll('.video-card').forEach((card) => {
     const idx = Number(card.dataset.index);
     const video = visibleVideos[idx];
@@ -216,8 +244,10 @@ function renderVideos(filter) {
     if (img) {
       img.addEventListener('load', () => {
         if (img.naturalWidth && img.naturalHeight) {
+          const isPortrait = img.naturalHeight > img.naturalWidth;
           thumb.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
-          video.isPortrait = img.naturalHeight > img.naturalWidth;
+          video.isPortrait = isPortrait;
+          card.classList.toggle('video-card--landscape', !isPortrait);
         }
       });
     }
@@ -229,6 +259,16 @@ function renderVideos(filter) {
         open();
       }
     });
+  });
+}
+
+if (carouselPrev && carouselNext) {
+  const slideStep = () => Math.max(280, Math.round(videoGrid.clientWidth * 0.72));
+  carouselPrev.addEventListener('click', () => {
+    videoGrid.scrollBy({ left: -slideStep(), behavior: 'smooth' });
+  });
+  carouselNext.addEventListener('click', () => {
+    videoGrid.scrollBy({ left: slideStep(), behavior: 'smooth' });
   });
 }
 

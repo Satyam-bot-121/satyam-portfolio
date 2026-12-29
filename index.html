@@ -134,9 +134,9 @@
         <div class="section-header">
           <div>
             <span class="section-eyebrow">Google Drive Showcase</span>
-            <h2 class="section-title">Selected Work by Tier</h2>
+            <h2 class="section-title">Selected Reels &amp; Edits</h2>
             <p class="section-subtitle">
-              All 15 edits streamed directly from the official portfolio archive. Click any reel to watch in the cinema player.
+              All 15 edits streamed directly from the portfolio archive. Slide through or click any reel to watch in the cinema player.
             </p>
           </div>
           <a href="https://drive.google.com/drive/folders/1NV61ns2vAltW5mXe1K1uFlW3YBqYWfdZ" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">
@@ -161,8 +161,16 @@
           </button>
         </div>
 
-        <!-- Video Grid -->
-        <div class="video-grid" id="videoGrid"></div>
+        <!-- Video Slider -->
+        <div class="carousel-wrap">
+          <button type="button" class="carousel-arrow carousel-arrow--prev" id="carouselPrev" aria-label="Previous reels">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="video-grid" id="videoGrid"></div>
+          <button type="button" class="carousel-arrow carousel-arrow--next" id="carouselNext" aria-label="Next reels">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
       </div>
     </section>
 
