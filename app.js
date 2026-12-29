@@ -415,17 +415,20 @@ function openModal(index, sourceEl = null) {
 
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
 
   if (!wasAlreadyOpen && lastVideoSourceEl) {
+    const startTransform = getElementFlipTransform(lastVideoSourceEl, dialog);
+    document.body.style.overflow = 'hidden';
     dialog.style.transition = 'none';
-    dialog.style.transform = getElementFlipTransform(lastVideoSourceEl, dialog);
+    dialog.style.transform = startTransform;
     dialog.style.opacity = '0.15';
     void dialog.offsetWidth;
 
     dialog.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
     dialog.style.transform = 'translate(0, 0) scale(1, 1)';
     dialog.style.opacity = '1';
+  } else {
+    document.body.style.overflow = 'hidden';
   }
 }
 

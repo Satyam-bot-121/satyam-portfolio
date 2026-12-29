@@ -24,6 +24,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -33,7 +34,7 @@ body {
   font-family: var(--font-sans);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .film-grain {
@@ -733,12 +734,14 @@ body {
 .video-grid {
   display: flex;
   align-items: stretch;
-  gap: 20px;
+  gap: 16px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
   scrollbar-width: none;
-  padding: 6px 4px 16px;
+  padding: 6px 4px 14px;
 }
 
 .video-grid::-webkit-scrollbar {
@@ -1305,8 +1308,10 @@ body {
   background: transparent;
   border: 1px solid var(--border-subtle);
   color: var(--text);
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  flex-shrink: 0;
   border-radius: 50%;
   font-size: 1.35rem;
   line-height: 1;
@@ -1370,6 +1375,8 @@ body {
   display: flex;
   gap: 10px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
   scrollbar-width: none;
   padding-bottom: 2px;
 }
@@ -1444,7 +1451,10 @@ body {
 
 .modal__dialog--portrait .modal__player-wrap {
   aspect-ratio: 9 / 16;
-  max-height: 54dvh;
+  height: min(52dvh, 130vw);
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 /* Responsive */
@@ -1486,15 +1496,21 @@ body {
   }
 
   .folder-overlay {
-    padding: 12px;
+    padding: 10px;
   }
 
   .folder-stage {
-    padding: 16px;
+    padding: 14px;
+    max-height: 90dvh;
+    border-radius: 14px;
+  }
+
+  .folder-stage__title {
+    font-size: 1.1rem;
   }
 
   .video-card {
-    flex: 0 0 70vw;
+    flex: 0 0 64vw;
   }
 
   .carousel-arrow {
@@ -1527,25 +1543,50 @@ body {
   }
 
   .modal {
-    padding: 10px;
+    padding: 8px;
   }
 
   .modal__dialog {
     max-height: 94dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
+    border-radius: 14px;
+  }
+
+  .modal__header {
+    padding: 12px 14px;
+  }
+
+  .modal__title {
+    font-size: 0.98rem;
   }
 
   .modal__player-wrap {
-    max-height: 66dvh;
+    flex-shrink: 0;
+    max-height: 50dvh;
+  }
+
+  .modal__dialog--portrait .modal__player-wrap {
+    height: min(48dvh, 125vw);
+    max-height: 48dvh;
+  }
+
+  .modal__upnext {
+    padding: 10px 14px;
+  }
+
+  .upnext-item {
+    flex: 0 0 185px;
   }
 
   .modal__footer {
+    padding: 10px 14px;
     flex-direction: column;
     align-items: stretch;
   }
 
-  .modal__nav,
   .modal__cta {
     justify-content: space-between;
   }
