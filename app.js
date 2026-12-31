@@ -660,6 +660,7 @@ function openModal(index, sourceEl = null) {
   modalBookBtn.dataset.tier = video.tier;
   renderUpNextQueue();
 
+  modal.classList.remove('is-closing');
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
 
@@ -668,10 +669,19 @@ function openModal(index, sourceEl = null) {
     document.body.style.overflow = 'hidden';
     dialog.style.transition = 'none';
     dialog.style.transform = startTransform;
-    dialog.style.opacity = '0.15';
+    dialog.style.opacity = '0.12';
     void dialog.offsetWidth;
 
-    dialog.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+    dialog.style.transition = 'transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease';
+    dialog.style.transform = 'translate(0, 0) scale(1, 1)';
+    dialog.style.opacity = '1';
+  } else if (wasAlreadyOpen) {
+    document.body.style.overflow = 'hidden';
+    dialog.style.transition = 'none';
+    dialog.style.transform = 'scale(0.95)';
+    dialog.style.opacity = '0.7';
+    void dialog.offsetWidth;
+    dialog.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
     dialog.style.transform = 'translate(0, 0) scale(1, 1)';
     dialog.style.opacity = '1';
   } else {
@@ -684,7 +694,9 @@ function closeModal() {
   const dialog = modal.querySelector('.modal__dialog');
   const targetCard = folderStageTrack.querySelector(`[data-index="${currentModalIndex}"]`) || lastVideoSourceEl;
 
+  modalVideo.pause();
   modal.classList.remove('is-open');
+  modal.classList.add('is-closing');
   dialog.style.transition = 'none';
   dialog.style.transform = 'translate(0, 0) scale(1, 1)';
   dialog.style.opacity = '1';
@@ -700,8 +712,8 @@ function closeModal() {
 
   if (closeVideoTimer) clearTimeout(closeVideoTimer);
   closeVideoTimer = setTimeout(() => {
+    modal.classList.remove('is-closing');
     modal.setAttribute('aria-hidden', 'true');
-    modalVideo.pause();
     modalVideo.removeAttribute('src');
     modalVideo.load();
     dialog.style.transform = '';
@@ -861,6 +873,7 @@ function openBookingModal(sourceEl = null) {
   if (bookingModalPlanBadge) {
     bookingModalPlanBadge.textContent = `${currentQuoteText.plan} • ${currentQuoteText.advance} Advance`;
   }
+  bookingModal.classList.remove('is-closing');
   bookingModal.classList.add('is-open');
   bookingModal.setAttribute('aria-hidden', 'false');
 
@@ -888,6 +901,7 @@ function closeBookingModal() {
   const targetBtn = lastBookingSourceEl || revealBookingFormBtn;
 
   bookingModal.classList.remove('is-open');
+  bookingModal.classList.add('is-closing');
   dialog.style.transition = 'none';
   dialog.style.transform = 'translate(0, 0) scale(1, 1)';
   dialog.style.opacity = '1';
@@ -901,6 +915,7 @@ function closeBookingModal() {
 
   if (closeBookingTimer) clearTimeout(closeBookingTimer);
   closeBookingTimer = setTimeout(() => {
+    bookingModal.classList.remove('is-closing');
     bookingModal.setAttribute('aria-hidden', 'true');
     dialog.style.transform = '';
     dialog.style.opacity = '';

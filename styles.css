@@ -702,6 +702,13 @@ body.has-folder-open .footer {
   gap: 10px;
 }
 
+.folder-stage__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
 .folder-stage__title {
   margin: 0;
   font-family: var(--font-display);
@@ -1431,14 +1438,22 @@ body.has-folder-open .footer {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .modal.is-open {
-  display: flex;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal.is-closing {
+  visibility: visible;
+  pointer-events: none;
 }
 
 .modal__backdrop {
