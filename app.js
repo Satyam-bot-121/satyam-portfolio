@@ -461,6 +461,7 @@ function renderSlider(tierKey, container) {
       });
     }
     const open = () => {
+      resetVideoDockEffect();
       visibleVideos = tierVideos;
       openModal(idx, card);
     };
@@ -491,6 +492,7 @@ function getFolderFlipTransform(tierKey) {
 
 function closeFolderStage() {
   if (folderOverlay.hidden || !activeFolder) return;
+  resetVideoDockEffect();
   const closingTier = activeFolder;
   const targetCard = document.querySelector(`[data-open-folder="${closingTier}"]`);
   activeFolder = null;
@@ -642,6 +644,71 @@ if (stagePrev && stageNext) {
   const step = () => Math.max(280, Math.round(folderStageTrack.clientWidth * 0.72));
   stagePrev.addEventListener('click', () => folderStageTrack.scrollBy({ left: -step(), behavior: 'smooth' }));
   stageNext.addEventListener('click', () => folderStageTrack.scrollBy({ left: step(), behavior: 'smooth' }));
+}
+
+function resetVideoDockEffect() {
+  if (!folderStageTrack) return;
+  folderStageTrack.classList.remove('is-dock-tracking');
+  folderStageTrack.querySelectorAll('.video-card').forEach((card) => {
+    card.style.removeProperty('--vdock-scale');
+    card.style.removeProperty('--vdock-y');
+    card.style.removeProperty('--vdock-x');
+    card.style.removeProperty('--vdock-z');
+  });
+}
+
+if (folderStageTrack && window.matchMedia('(hover: hover)').matches) {
+  let videoDockRaf = null;
+  let videoPointerClientX = null;
+
+  const updateVideoDockMagnification = () => {
+    videoDockRaf = null;
+    if (videoPointerClientX === null || window.innerWidth <= 980 || folderOverlay.hidden || modal.classList.contains('is-open')) {
+      resetVideoDockEffect();
+      return;
+    }
+    const trackRect = folderStageTrack.getBoundingClientRect();
+    const pointerContentX = (videoPointerClientX - trackRect.left) + folderStageTrack.scrollLeft;
+    const maxRadius = 340;
+    folderStageTrack.classList.add('is-dock-tracking');
+
+    folderStageTrack.querySelectorAll('.video-card').forEach((card) => {
+      const cardCenterX = card.offsetLeft + card.offsetWidth / 2;
+      const deltaX = cardCenterX - pointerContentX;
+      const dist = Math.abs(deltaX);
+      const norm = Math.min(1, dist / maxRadius);
+      const influence = 0.5 * (Math.cos(norm * Math.PI) + 1);
+      const scale = 1 + influence * 0.085;
+      const liftY = -(influence * 14);
+      const pushX = norm < 0.06 ? 0 : Math.sign(deltaX) * Math.sin(norm * Math.PI) * 9;
+      const z = influence > 0.6 ? 4 : influence > 0.2 ? 2 : 1;
+
+      card.style.setProperty('--vdock-scale', scale.toFixed(4));
+      card.style.setProperty('--vdock-y', `${liftY.toFixed(2)}px`);
+      card.style.setProperty('--vdock-x', `${pushX.toFixed(2)}px`);
+      card.style.setProperty('--vdock-z', String(z));
+    });
+  };
+
+  folderStageTrack.addEventListener('mousemove', (e) => {
+    videoPointerClientX = e.clientX;
+    if (!videoDockRaf) videoDockRaf = requestAnimationFrame(updateVideoDockMagnification);
+  });
+
+  folderStageTrack.addEventListener('scroll', () => {
+    if (videoPointerClientX !== null && !videoDockRaf) {
+      videoDockRaf = requestAnimationFrame(updateVideoDockMagnification);
+    }
+  });
+
+  folderStageTrack.addEventListener('mouseleave', () => {
+    videoPointerClientX = null;
+    if (videoDockRaf) {
+      cancelAnimationFrame(videoDockRaf);
+      videoDockRaf = null;
+    }
+    resetVideoDockEffect();
+  });
 }
 
 function renderVideos() {

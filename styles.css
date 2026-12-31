@@ -818,8 +818,9 @@ body.has-folder-open .footer {
 }
 
 .video-grid {
+  position: relative;
   display: flex;
-  align-items: stretch;
+  align-items: end;
   gap: 16px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -827,7 +828,7 @@ body.has-folder-open .footer {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
   scrollbar-width: none;
-  padding: 6px 4px 14px;
+  padding: 26px 14px 20px;
 }
 
 .video-grid::-webkit-scrollbar {
@@ -846,6 +847,8 @@ body.has-folder-open .footer {
 }
 
 .video-card {
+  position: relative;
+  z-index: var(--vdock-z, 1);
   flex: 0 0 260px;
   scroll-snap-align: start;
   background: var(--surface);
@@ -855,9 +858,16 @@ body.has-folder-open .footer {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  animation: cardSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: bottom center;
+  will-change: transform;
+  transform: translate3d(var(--vdock-x, 0px), var(--vdock-y, 0px), 0) scale(var(--vdock-scale, 1));
+  animation: cardSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(min(var(--card-idx, 0), 8) * 55ms);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.34s cubic-bezier(0.22, 1.28, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.video-grid.is-dock-tracking .video-card {
+  transition: transform 0.09s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .carousel-arrow {
@@ -894,15 +904,31 @@ body.has-folder-open .footer {
   right: -14px;
 }
 
-.video-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+.video-card:hover,
+.video-card:focus-visible {
+  border-color: rgba(229, 184, 75, 0.65);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.62), 0 0 26px rgba(229, 184, 75, 0.18);
+}
+
+@media (hover: hover) and (min-width: 981px) {
+  .video-grid:not(.is-dock-tracking) .video-card:hover {
+    --vdock-scale: 1.08;
+    --vdock-y: -14px;
+    --vdock-z: 4;
+  }
+
+  .video-grid:not(.is-dock-tracking) .video-card:has(+ .video-card:hover),
+  .video-grid:not(.is-dock-tracking) .video-card:hover + .video-card {
+    --vdock-scale: 1.035;
+    --vdock-y: -6px;
+    --vdock-z: 2;
+  }
 }
 
 .video-card.is-receiving {
   border-color: var(--gold);
-  transform: scale(1.04);
+  --vdock-scale: 1.04;
+  --vdock-y: -4px;
   box-shadow: 0 0 28px rgba(229, 184, 75, 0.32);
 }
 
@@ -949,6 +975,12 @@ body.has-folder-open .footer {
   background: rgba(229, 184, 75, 0.92);
   color: #090a0d;
   box-shadow: 0 0 20px rgba(229, 184, 75, 0.4);
+  transition: transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.video-card:hover .video-card__play-btn {
+  transform: scale(1.14);
+  box-shadow: 0 0 26px rgba(246, 211, 101, 0.72);
 }
 
 .video-card__top-badge {
