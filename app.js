@@ -25,6 +25,97 @@ const PORTFOLIO_VIDEOS = [
     size: '42.0 MB',
     details: 'Cuts, music & captions (30–45 sec)'
   },
+  {
+    id: '1eJsDI4Q279vFQ9HbHkIeo8DFLZaQiyPT',
+    asset: '0925-2.mp4',
+    title: 'Clothing Store — New Trend',
+    category: 'Fashion & Retail',
+    tier: 'basic',
+    tierLabel: 'Basic',
+    rate: '₹400',
+    size: '94.5 MB',
+    duration: '01:19',
+    isPortrait: true,
+    details: 'Cuts, music & captions'
+  },
+  {
+    id: '1osAD8qR3jP_vpXffaT17GEoyvwn7T_k6',
+    asset: 'comp-1-4.mp4',
+    title: 'Political Event Highlight',
+    category: 'Event Coverage',
+    tier: 'basic',
+    tierLabel: 'Basic',
+    rate: '₹400',
+    size: '67.9 MB',
+    duration: '00:44',
+    isPortrait: true,
+    details: 'Cuts, music & lower-third overlay'
+  },
+  {
+    id: '1rrgkralLoZ1DWvibbOjLdaS1Kbmq3fRX',
+    asset: 'img-4134.mp4',
+    title: 'Lehenga & Ethnic Showcase',
+    category: 'Fashion & Retail',
+    tier: 'basic',
+    tierLabel: 'Basic',
+    rate: '₹400',
+    size: '492.0 MB',
+    duration: '01:42',
+    isPortrait: true,
+    details: 'Cuts, music & captions'
+  },
+  {
+    id: '1Ci4qqzMe9284HYyLW9YOIckAN6y1p6yt',
+    asset: 'rm-event.mp4',
+    title: 'Public Rally & Interview',
+    category: 'Event Coverage',
+    tier: 'basic',
+    tierLabel: 'Basic',
+    rate: '₹400',
+    size: '50.1 MB',
+    duration: '00:25',
+    isPortrait: true,
+    details: 'Cuts, music & lower-third overlay'
+  },
+  {
+    id: '1q6m366o0h5nlpgTpskY4Q3rxSB_XpF41',
+    asset: 'sequence-01-13.mp4',
+    title: 'Cricket Bowling Drill',
+    category: 'Sports Reel',
+    tier: 'basic',
+    tierLabel: 'Basic',
+    rate: '₹400',
+    size: '73.4 MB',
+    duration: '01:15',
+    isPortrait: true,
+    details: 'Cuts, music & captions'
+  },
+  {
+    id: '1kjKPYec0sqmUqQwUcIvi_ykX6NSbNAZ7',
+    asset: 'sequence-01.mp4',
+    title: 'Community Event Coverage',
+    category: 'Event Coverage',
+    tier: 'basic',
+    tierLabel: 'Basic',
+    rate: '₹400',
+    size: '127.3 MB',
+    duration: '00:27',
+    isPortrait: true,
+    details: 'Cuts, music & lower-third overlay'
+  },
+  {
+    id: '11IeHlGTEpGHhLK-1dDIhBIFWnylZTCRQ',
+    asset: 'sequence-1.mp4',
+    title: 'Night Rally Highlight',
+    category: 'Event Coverage',
+    tier: 'basic',
+    tierLabel: 'Basic',
+    rate: '₹400',
+    size: '99.4 MB',
+    duration: '00:34',
+    isPortrait: true,
+    details: 'Cuts, music & lower-third overlay'
+  },
 
   // 02 - Standard (₹800)
   {
@@ -115,6 +206,97 @@ const PORTFOLIO_VIDEOS = [
     size: '38.1 MB',
     details: 'Beat sync, color grading & transitions'
   },
+  {
+    id: '1_iHamgO4PUXSqUBGXwcZf5zsQdgRN6n_',
+    asset: '0925-4.mp4',
+    title: 'Trending Fashion Promo',
+    category: 'Fashion & Retail',
+    tier: 'standard',
+    tierLabel: 'Standard',
+    rate: '₹800',
+    size: '33.9 MB',
+    duration: '00:22',
+    isPortrait: true,
+    details: 'Beat sync, styled titles & zoom transitions'
+  },
+  {
+    id: '1vYOLZw80XIMrfjcgsYPTn01xngDFvBjN',
+    asset: '1005-3.mp4',
+    title: 'Single Wicket Cricket Reel',
+    category: 'Sports & Coaching',
+    tier: 'standard',
+    tierLabel: 'Standard',
+    rate: '₹800',
+    size: '62.7 MB',
+    duration: '00:54',
+    isPortrait: true,
+    details: 'Dual-font typography & color grading'
+  },
+  {
+    id: '1MiwOBUG3bS6IHcuUdJkIsRjSKHSfl6Jv',
+    asset: 'al-shalimar-4yrs.mp4',
+    title: 'Al Shalimar — 3D Title Reel',
+    category: 'Fashion & Retail',
+    tier: 'standard',
+    tierLabel: 'Standard',
+    rate: '₹800',
+    size: '96.2 MB',
+    duration: '00:50',
+    isPortrait: true,
+    details: '3D text behind subject & color grading'
+  },
+  {
+    id: '1l1j2vh_HQXZ9ih4rbf-OAS7zEjIIh9Zl',
+    asset: 'sequence-01-3.mp4',
+    title: 'Off Stump Coaching Edit',
+    category: 'Sports & Coaching',
+    tier: 'standard',
+    tierLabel: 'Standard',
+    rate: '₹800',
+    size: '52.7 MB',
+    duration: '00:34',
+    isPortrait: true,
+    details: 'Dual-font typography & color grading'
+  },
+  {
+    id: '1qLmVx8FETbOXpAuh0uIC8Ntj4zOt8lQ2',
+    asset: 'sequence-02.mp4',
+    title: 'Mukesh Car Shringar — Camera & Audio',
+    category: 'Automotive Promo',
+    tier: 'standard',
+    tierLabel: 'Standard',
+    rate: '₹800',
+    size: '31.4 MB',
+    duration: '00:20',
+    isPortrait: true,
+    details: 'Split-screen layout, 3D titles & transitions'
+  },
+  {
+    id: '1PbyUe5G5l8-VGK1E8EPEfWqBX316MkAA',
+    asset: 'sequence-02-1.mp4',
+    title: 'Al Shalimar — Co-Ord Set (4K)',
+    category: 'Fashion & Retail',
+    tier: 'standard',
+    tierLabel: 'Standard',
+    rate: '₹800',
+    size: '105.5 MB',
+    duration: '00:20',
+    isPortrait: true,
+    details: 'Text behind subject & 4K color grading'
+  },
+  {
+    id: '1FHM1MZoB29-8-F5fmFkQMgBkI5_oNU8-',
+    asset: 'sequence-4.mp4',
+    title: 'Supplement Store Promo',
+    category: 'Fitness & Retail',
+    tier: 'standard',
+    tierLabel: 'Standard',
+    rate: '₹800',
+    size: '64.5 MB',
+    duration: '00:54',
+    isPortrait: true,
+    details: 'Glitch intro, beat sync & dramatic grading'
+  },
 
   // 03 - Premium (₹1,800+)
   {
@@ -171,6 +353,32 @@ const PORTFOLIO_VIDEOS = [
     rate: '₹1,800+',
     size: '58.6 MB',
     details: 'Motion graphics, VFX & titles'
+  },
+  {
+    id: '1L2v_zHHvMYe3_ETiXuR2WtlD5y2ER7vi',
+    asset: 'al-shalimar-ka.mp4',
+    title: 'Al Shalimar — 3D Tracked Walkthrough',
+    category: 'Commercial Reel',
+    tier: 'premium',
+    tierLabel: 'Premium',
+    rate: '₹1,800+',
+    size: '73.6 MB',
+    duration: '00:48',
+    isPortrait: true,
+    details: '3D-tracked floating titles & speed ramps'
+  },
+  {
+    id: '1boj_Z6EVZbKAiwkYRPpOv9EIrgs1uLhJ',
+    asset: 'sequence-06-2.mp4',
+    title: 'Al Shalimar — Double Exposure VFX',
+    category: 'Cinematic Transition',
+    tier: 'premium',
+    tierLabel: 'Premium',
+    rate: '₹1,800+',
+    size: '52.1 MB',
+    duration: '00:28',
+    isPortrait: true,
+    details: 'Double-exposure compositing & storytelling'
   }
 ];
 
@@ -198,9 +406,9 @@ const upNextQueue = document.getElementById('upNextQueue');
 const spotlightCard = document.getElementById('spotlightCard');
 
 const FOLDER_META = {
-  basic: { badge: '01 · Basic', title: 'Basic Edits', meta: '₹400 / reel • 2 Reels' },
-  standard: { badge: '02 · Standard', title: 'Standard Edits', meta: '₹800 / reel • 8 Reels' },
-  premium: { badge: '03 · Premium', title: 'Premium Edits', meta: '₹1,800+ / reel • 5 Reels' }
+  basic: { badge: '01 · Basic', title: 'Basic Edits', meta: '₹400 / reel • 9 Reels' },
+  standard: { badge: '02 · Standard', title: 'Standard Edits', meta: '₹800 / reel • 15 Reels' },
+  premium: { badge: '03 · Premium', title: 'Premium Edits', meta: '₹1,800+ / reel • 7 Reels' }
 };
 
 let activeFolder = null;
