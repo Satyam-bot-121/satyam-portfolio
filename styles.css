@@ -550,10 +550,19 @@ body {
 .folder-dock {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
   gap: 18px;
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 44px rgba(0, 0, 0, 0.32);
+  overflow: visible;
 }
 
 .folder-card {
+  position: relative;
+  z-index: var(--dock-z, 1);
   background: var(--surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
@@ -565,13 +574,56 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+  transform-origin: bottom center;
+  will-change: transform;
+  transform: translate3d(var(--dock-x, 0px), var(--dock-y, 0px), 0) scale(var(--dock-scale, 1));
+  transition: transform 0.34s cubic-bezier(0.22, 1.28, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, background-color 0.24s ease;
 }
 
-.folder-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+.folder-dock.is-dock-tracking .folder-card {
+  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.folder-card::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  box-shadow: 0 0 10px rgba(246, 211, 101, 0.85);
+  transform: translateX(-50%) scale(0);
+  opacity: 0;
+  transition: transform 0.24s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.2s ease;
+}
+
+.folder-card:hover,
+.folder-card:focus-visible {
+  border-color: rgba(229, 184, 75, 0.55);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.58), 0 0 26px rgba(229, 184, 75, 0.16);
+}
+
+.folder-card:hover::after,
+.folder-card.is-active::after {
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+}
+
+@media (hover: hover) and (min-width: 981px) {
+  .folder-dock:not(.is-dock-tracking) .folder-card:hover {
+    --dock-scale: 1.09;
+    --dock-y: -14px;
+    --dock-z: 3;
+  }
+
+  .folder-dock:not(.is-dock-tracking) .folder-card:has(+ .folder-card:hover),
+  .folder-dock:not(.is-dock-tracking) .folder-card:hover + .folder-card {
+    --dock-scale: 1.035;
+    --dock-y: -6px;
+    --dock-z: 2;
+  }
 }
 
 .folder-card.is-active {
@@ -582,7 +634,8 @@ body {
 
 .folder-card.is-receiving {
   border-color: var(--gold);
-  transform: scale(1.03);
+  --dock-scale: 1.04;
+  --dock-y: -4px;
   box-shadow: 0 0 28px rgba(229, 184, 75, 0.28);
 }
 
@@ -597,6 +650,12 @@ body {
 .folder-icon {
   color: var(--gold-bright);
   display: inline-flex;
+  transition: transform 0.28s cubic-bezier(0.22, 1.35, 0.36, 1), filter 0.24s ease;
+}
+
+.folder-card:hover .folder-icon {
+  transform: scale(1.18) translateY(-2px);
+  filter: drop-shadow(0 0 8px rgba(246, 211, 101, 0.5));
 }
 
 .folder-card__title {
@@ -1713,6 +1772,9 @@ body.has-folder-open .footer {
 
   .folder-dock {
     grid-template-columns: 1fr;
+    align-items: stretch;
+    padding: 12px;
+    border-radius: 18px;
   }
 
   .folder-overlay {

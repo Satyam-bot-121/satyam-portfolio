@@ -382,6 +382,7 @@ const PORTFOLIO_VIDEOS = [
   }
 ];
 
+const folderDock = document.getElementById('folderDock');
 const folderCards = document.querySelectorAll('[data-open-folder]');
 const folderOverlay = document.getElementById('folderOverlay');
 const folderOverlayBackdrop = document.getElementById('folderOverlayBackdrop');
@@ -559,8 +560,71 @@ function openFolderStage(tierKey) {
   folderStage.style.opacity = '1';
 }
 
+function resetFolderDockEffect() {
+  if (!folderDock) return;
+  folderDock.classList.remove('is-dock-tracking');
+  folderCards.forEach((card) => {
+    card.style.removeProperty('--dock-scale');
+    card.style.removeProperty('--dock-y');
+    card.style.removeProperty('--dock-x');
+    card.style.removeProperty('--dock-z');
+  });
+}
+
+if (folderDock && window.matchMedia('(hover: hover)').matches) {
+  let dockRaf = null;
+  let lastClientX = null;
+
+  const updateDockMagnification = () => {
+    dockRaf = null;
+    if (lastClientX === null || window.innerWidth <= 980 || !folderOverlay.hidden) {
+      resetFolderDockEffect();
+      return;
+    }
+    const dockRect = folderDock.getBoundingClientRect();
+    const pointerX = lastClientX - dockRect.left;
+    const maxRadius = Math.max(320, dockRect.width * 0.46);
+    folderDock.classList.add('is-dock-tracking');
+
+    folderCards.forEach((card) => {
+      const cardCenterX = card.offsetLeft + card.offsetWidth / 2;
+      const deltaX = cardCenterX - pointerX;
+      const dist = Math.abs(deltaX);
+      const norm = Math.min(1, dist / maxRadius);
+      // Smooth bell curve like macOS Dock magnification
+      const influence = 0.5 * (Math.cos(norm * Math.PI) + 1);
+      const scale = 1 + influence * 0.11;
+      const liftY = -(influence * 16);
+      const pushX = norm < 0.05 ? 0 : Math.sign(deltaX) * Math.sin(norm * Math.PI) * 8;
+      const z = influence > 0.65 ? 3 : influence > 0.2 ? 2 : 1;
+
+      card.style.setProperty('--dock-scale', scale.toFixed(4));
+      card.style.setProperty('--dock-y', `${liftY.toFixed(2)}px`);
+      card.style.setProperty('--dock-x', `${pushX.toFixed(2)}px`);
+      card.style.setProperty('--dock-z', String(z));
+    });
+  };
+
+  folderDock.addEventListener('mousemove', (e) => {
+    lastClientX = e.clientX;
+    if (!dockRaf) dockRaf = requestAnimationFrame(updateDockMagnification);
+  });
+
+  folderDock.addEventListener('mouseleave', () => {
+    lastClientX = null;
+    if (dockRaf) {
+      cancelAnimationFrame(dockRaf);
+      dockRaf = null;
+    }
+    resetFolderDockEffect();
+  });
+}
+
 folderCards.forEach((card) => {
-  card.addEventListener('click', () => openFolderStage(card.dataset.openFolder));
+  card.addEventListener('click', () => {
+    resetFolderDockEffect();
+    openFolderStage(card.dataset.openFolder);
+  });
 });
 
 if (folderStageMinimize) {
