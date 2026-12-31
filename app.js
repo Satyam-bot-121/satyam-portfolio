@@ -1,8 +1,11 @@
-// Portfolio data sourced directly from Google Drive: "Satyam's Portfolio"
+// Portfolio data: thumbnails from Google Drive, MP4 streams hosted on GitHub Releases for buffer-free playback
+const GH_RELEASE_BASE = 'https://github.com/Satyam-bot-121/satyam-portfolio/releases/download/videos-v1/';
+
 const PORTFOLIO_VIDEOS = [
   // 01 - Basic (₹400)
   {
     id: '1gEYrxLYMMsaHOrLZaf-ptQkc7UabMi86',
+    asset: 'al-shalimar-intro.mp4',
     title: 'Al Shalimar Intro',
     category: 'Brand Intro',
     tier: 'basic',
@@ -13,6 +16,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1YUT6S3wGMLwxLemdoV9eOqExoeSk2fIO',
+    asset: 'mukesh-car-shringar.mp4',
     title: 'Mukesh Car Shringar',
     category: 'Automotive Reel',
     tier: 'basic',
@@ -25,6 +29,7 @@ const PORTFOLIO_VIDEOS = [
   // 02 - Standard (₹800)
   {
     id: '1nj4ih0kPSpSFOlFrWSLP-Wx0YJUugf4X',
+    asset: 'bike-race-event.mp4',
     title: 'Bike Race Event',
     category: 'Event Highlight',
     tier: 'standard',
@@ -35,6 +40,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1JyHjcH9QzHWaVAOiK8pG5lsCZGIM41WR',
+    asset: 'cafe-promo.mp4',
     title: 'Cafe Promo',
     category: 'Hospitality Promo',
     tier: 'standard',
@@ -45,6 +51,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1E6WyxmNKqWiMbd2R0IPAiSRJElfs577h',
+    asset: 'concert-highlight.mp4',
     title: 'Concert Highlight',
     category: 'Live Music',
     tier: 'standard',
@@ -55,6 +62,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1wPikAFL7bqND11GRoz-6d00DJGrKia9X',
+    asset: 'confused-hook-edit.mp4',
     title: 'Confused — Hook Edit',
     category: 'Creator Reel',
     tier: 'standard',
@@ -65,6 +73,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '11XxSegxNYJSO3wOfRJeunfB_KgB59H3N',
+    asset: 'mukesh-car-shringar-graded.mp4',
     title: 'Mukesh Car Shringar (Graded)',
     category: 'Automotive Promo',
     tier: 'standard',
@@ -75,6 +84,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1tp_DLtWfQhau8uXiDxVRSnyvkoVO2IqE',
+    asset: 'shreya-ghosal-highlight.mp4',
     title: 'Shreya Ghosal Highlight',
     category: 'Concert Reel',
     tier: 'standard',
@@ -85,6 +95,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1qB75KKWzcrow4fE4Ji_8Pzh8QkqDBCHK',
+    asset: 'vastu-construction-grading.mp4',
     title: 'Vastu Construction Color Grading',
     category: 'Color Grading',
     tier: 'standard',
@@ -95,6 +106,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1iycMPgC4Rsqx5t_8pjGmqm-DgBekOhHd',
+    asset: 'vishal-collection-promo.mp4',
     title: 'Vishal Collection Promo',
     category: 'Fashion & Retail',
     tier: 'standard',
@@ -107,6 +119,7 @@ const PORTFOLIO_VIDEOS = [
   // 03 - Premium (₹1,800+)
   {
     id: '1IeA3iTN4mOCsCWu73KRqnrgjcr2zlC1t',
+    asset: 'blinkit-commercial-ad.mp4',
     title: 'Blinkit Commercial Ad',
     category: 'Commercial Ad',
     tier: 'premium',
@@ -117,6 +130,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1wFY_PGH5h8jRyyhVUFwb6uLxLnrTq76V',
+    asset: 'acacia-real-estate.mp4',
     title: 'Acacia Real Estate',
     category: 'Real Estate',
     tier: 'premium',
@@ -127,6 +141,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1p9_Xqwx0WDu-56lzsWAmB1VA4yG68D93',
+    asset: 'anubhav-residency.mp4',
     title: 'Anubhav Residency',
     category: 'Real Estate',
     tier: 'premium',
@@ -137,6 +152,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1hB4HI8SNjucWQArrdkdx3cWJ23GvtJlF',
+    asset: 'real-estate-promo.mp4',
     title: 'Real Estate Promo',
     category: 'Real Estate',
     tier: 'premium',
@@ -147,6 +163,7 @@ const PORTFOLIO_VIDEOS = [
   },
   {
     id: '1rJcQM1IXGyZ51mhR_N34i5-lqs0lEu8l',
+    asset: 'real-estate-showcase-2.mp4',
     title: 'Real Estate Showcase II',
     category: 'Real Estate',
     tier: 'premium',
@@ -171,7 +188,7 @@ const stageNext = document.getElementById('stageNext');
 const modal = document.getElementById('videoModal');
 const modalBackdrop = document.getElementById('modalBackdrop');
 const modalClose = document.getElementById('modalClose');
-const modalIframe = document.getElementById('modalIframe');
+const modalVideo = document.getElementById('modalVideo');
 const modalTitle = document.getElementById('modalTitle');
 const modalTierBadge = document.getElementById('modalTierBadge');
 const modalDriveLink = document.getElementById('modalDriveLink');
@@ -428,7 +445,9 @@ function openModal(index, sourceEl = null) {
   modalTitle.textContent = video.title;
   modalTierBadge.textContent = `${video.tierLabel} • ${video.rate}`;
   modalTierBadge.className = `tier-pill tier-pill--${video.tier}`;
-  modalIframe.src = `https://drive.google.com/file/d/${video.id}/preview?autoplay=1`;
+  modalVideo.poster = `https://drive.google.com/thumbnail?id=${video.id}&sz=w800`;
+  modalVideo.src = `${GH_RELEASE_BASE}${video.asset}`;
+  modalVideo.play().catch(() => {});
   modalDriveLink.href = `https://drive.google.com/file/d/${video.id}/view`;
   modalBookBtn.dataset.tier = video.tier;
   renderUpNextQueue();
@@ -474,7 +493,9 @@ function closeModal() {
   if (closeVideoTimer) clearTimeout(closeVideoTimer);
   closeVideoTimer = setTimeout(() => {
     modal.setAttribute('aria-hidden', 'true');
-    modalIframe.src = '';
+    modalVideo.pause();
+    modalVideo.removeAttribute('src');
+    modalVideo.load();
     dialog.style.transform = '';
     dialog.style.opacity = '';
     dialog.style.transition = '';
