@@ -104,6 +104,17 @@ body {
   gap: 12px;
   text-decoration: none;
   color: var(--text);
+  position: relative;
+  z-index: var(--fish-z, auto);
+  will-change: transform;
+  transform: translate3d(var(--fish-x, 0px), var(--fish-y, 0px), 0) scale(var(--fish-scale, 1));
+  transition: transform 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.brand:hover,
+.brand:focus-visible {
+  --fish-scale: 1.06;
+  --fish-y: -2px;
 }
 
 .brand__logo {
@@ -140,15 +151,26 @@ body {
 }
 
 .nav-links a {
+  position: relative;
+  z-index: var(--fish-z, auto);
+  display: inline-block;
   color: var(--text-muted);
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 500;
-  transition: color 0.2s ease;
+  transform-origin: bottom center;
+  will-change: transform;
+  transform: translate3d(var(--fish-x, 0px), var(--fish-y, 0px), 0) scale(var(--fish-scale, 1));
+  transition: transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, text-shadow 0.2s ease;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a:focus-visible {
   color: var(--gold-bright);
+  text-shadow: 0 0 14px rgba(246, 211, 101, 0.45);
+  --fish-scale: 1.15;
+  --fish-y: -4px;
+  --fish-z: 4;
 }
 
 .navbar__actions {
@@ -159,6 +181,8 @@ body {
 
 /* Buttons */
 .btn {
+  position: relative;
+  z-index: var(--fish-z, auto);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -171,11 +195,42 @@ body {
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transform-origin: center center;
+  will-change: transform;
+  transform: translate3d(var(--fish-x, 0px), var(--fish-y, 0px), 0) scale(var(--fish-scale, 1));
+  transition: transform 0.34s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.22s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.btn:active {
-  transform: translateY(1px);
+.btn:not(:disabled):hover,
+.btn:not(:disabled):focus-visible {
+  --fish-scale: 1.07;
+  --fish-y: -4px;
+  --fish-z: 4;
+}
+
+.btn--full:not(:disabled):hover,
+.btn--full:not(:disabled):focus-visible {
+  --fish-scale: 1.035;
+  --fish-y: -3px;
+}
+
+.btn:not(:disabled):active {
+  transform: translate3d(var(--fish-x, 0px), 1px, 0) scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  --fish-x: 0px;
+  --fish-y: 0px;
+  --fish-scale: 1;
+}
+
+.is-dock-tracking .btn,
+.is-dock-tracking a,
+.is-dock-tracking button,
+.is-dock-tracking .upnext-item {
+  transition: transform 0.09s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .btn--sm {
@@ -193,9 +248,8 @@ body {
   box-shadow: 0 8px 24px rgba(229, 184, 75, 0.22);
 }
 
-.btn--gold:hover {
-  box-shadow: 0 10px 30px rgba(229, 184, 75, 0.36);
-  transform: translateY(-1px);
+.btn--gold:not(:disabled):hover {
+  box-shadow: 0 14px 34px rgba(229, 184, 75, 0.44);
 }
 
 .btn--outline {
@@ -204,9 +258,10 @@ body {
   border-color: var(--border);
 }
 
-.btn--outline:hover {
+.btn--outline:not(:disabled):hover {
   border-color: var(--gold);
   background: var(--gold-dim);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 0 16px rgba(229, 184, 75, 0.16);
 }
 
 .btn--ghost {
@@ -215,9 +270,10 @@ body {
   border-color: var(--border-subtle);
 }
 
-.btn--ghost:hover {
+.btn--ghost:not(:disabled):hover {
   color: var(--text);
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(229, 184, 75, 0.4);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
 /* Hero */
@@ -318,18 +374,25 @@ body {
 
 /* Spotlight Card */
 .spotlight-card {
+  position: relative;
+  z-index: var(--fish-z, auto);
   background: linear-gradient(180deg, var(--surface-2), var(--surface));
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 18px;
   cursor: pointer;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  will-change: transform;
+  transform: translate3d(var(--fish-x, 0px), var(--fish-y, 0px), 0) scale(var(--fish-scale, 1));
+  transition: transform 0.34s cubic-bezier(0.22, 1.32, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
 }
 
-.spotlight-card:hover {
-  transform: translateY(-4px);
+.spotlight-card:hover,
+.spotlight-card:focus-visible {
+  --fish-scale: 1.035;
+  --fish-y: -6px;
   border-color: var(--gold);
+  box-shadow: 0 28px 66px rgba(0, 0, 0, 0.65), 0 0 28px rgba(229, 184, 75, 0.16);
 }
 
 .spotlight-card__badge-row {
@@ -786,6 +849,8 @@ body.has-folder-open .footer {
 }
 
 .mac-btn {
+  position: relative;
+  z-index: var(--fish-z, auto);
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -795,11 +860,15 @@ body.has-folder-open .footer {
   place-items: center;
   cursor: pointer;
   color: rgba(0, 0, 0, 0.72);
-  transition: transform 0.16s ease, filter 0.16s ease;
+  will-change: transform;
+  transform: translate3d(var(--fish-x, 0px), var(--fish-y, 0px), 0) scale(var(--fish-scale, 1));
+  transition: transform 0.3s cubic-bezier(0.22, 1.38, 0.36, 1), filter 0.16s ease;
 }
 
-.mac-btn:hover {
-  transform: scale(1.12);
+.mac-btn:hover,
+.mac-btn:focus-visible {
+  --fish-scale: 1.24;
+  --fish-y: -2px;
   filter: brightness(1.08);
 }
 
@@ -873,7 +942,7 @@ body.has-folder-open .footer {
 .carousel-arrow {
   position: absolute;
   top: 44%;
-  transform: translateY(-50%);
+  transform: translate3d(var(--fish-x, 0px), calc(-50% + var(--fish-y, 0px)), 0) scale(var(--fish-scale, 1));
   z-index: 10;
   width: 44px;
   height: 44px;
@@ -885,15 +954,22 @@ body.has-folder-open .footer {
   display: grid;
   place-items: center;
   cursor: pointer;
+  will-change: transform;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
-  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.carousel-arrow:hover {
-  transform: translateY(-50%) scale(1.08);
+.carousel-arrow:hover,
+.carousel-arrow:focus-visible {
+  --fish-scale: 1.18;
   background: var(--gold);
   color: #090a0d;
   border-color: transparent;
+  box-shadow: 0 14px 32px rgba(229, 184, 75, 0.38);
+}
+
+.carousel-arrow:active {
+  transform: translate3d(var(--fish-x, 0px), calc(-50% + 1px), 0) scale(0.96);
 }
 
 .carousel-arrow--prev {
@@ -1512,16 +1588,27 @@ body.has-folder-open .footer {
 }
 
 .footer__links a {
+  position: relative;
+  z-index: var(--fish-z, auto);
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--text-muted);
   text-decoration: none;
   font-size: 0.88rem;
+  transform-origin: bottom center;
+  will-change: transform;
+  transform: translate3d(var(--fish-x, 0px), var(--fish-y, 0px), 0) scale(var(--fish-scale, 1));
+  transition: transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, text-shadow 0.2s ease;
 }
 
-.footer__links a:hover {
+.footer__links a:hover,
+.footer__links a:focus-visible {
   color: var(--gold-bright);
+  text-shadow: 0 0 12px rgba(246, 211, 101, 0.45);
+  --fish-scale: 1.15;
+  --fish-y: -4px;
+  --fish-z: 4;
 }
 
 /* Modal */
@@ -1594,6 +1681,8 @@ body.has-folder-open .footer {
 }
 
 .modal__close {
+  position: relative;
+  z-index: var(--fish-z, auto);
   background: transparent;
   border: 1px solid var(--border-subtle);
   color: var(--text);
@@ -1605,6 +1694,18 @@ body.has-folder-open .footer {
   font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
+  will-change: transform;
+  transform: translate3d(var(--fish-x, 0px), var(--fish-y, 0px), 0) scale(var(--fish-scale, 1));
+  transition: transform 0.32s cubic-bezier(0.22, 1.38, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modal__close:hover,
+.modal__close:focus-visible {
+  --fish-scale: 1.2;
+  --fish-y: -2px;
+  border-color: var(--gold);
+  background: rgba(229, 184, 75, 0.12);
+  box-shadow: 0 0 18px rgba(229, 184, 75, 0.28);
 }
 
 .modal__player-wrap {
@@ -1666,13 +1767,14 @@ body.has-folder-open .footer {
 }
 
 .upnext-queue {
+  position: relative;
   display: flex;
   gap: 10px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
   scrollbar-width: none;
-  padding-bottom: 2px;
+  padding: 12px 6px 6px;
 }
 
 .upnext-queue::-webkit-scrollbar {
@@ -1680,6 +1782,8 @@ body.has-folder-open .footer {
 }
 
 .upnext-item {
+  position: relative;
+  z-index: var(--fish-z, 1);
   flex: 0 0 215px;
   display: flex;
   align-items: center;
@@ -1692,13 +1796,20 @@ body.has-folder-open .footer {
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  transform-origin: bottom center;
+  will-change: transform;
+  transform: translate3d(var(--fish-x, 0px), var(--fish-y, 0px), 0) scale(var(--fish-scale, 1));
+  transition: transform 0.32s cubic-bezier(0.22, 1.34, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.upnext-item:hover {
+.upnext-item:hover,
+.upnext-item:focus-visible {
   border-color: var(--gold);
-  background: rgba(229, 184, 75, 0.08);
-  transform: translateY(-2px);
+  background: rgba(229, 184, 75, 0.1);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), 0 0 16px rgba(229, 184, 75, 0.16);
+  --fish-scale: 1.07;
+  --fish-y: -5px;
+  --fish-z: 4;
 }
 
 .upnext-item__thumb {

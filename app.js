@@ -772,7 +772,10 @@ function openModal(index, sourceEl = null) {
     closeVideoTimer = null;
   }
   const wasAlreadyOpen = modal.classList.contains('is-open');
-  if (sourceEl) lastVideoSourceEl = sourceEl;
+  if (sourceEl) {
+    clearFisheyeVars(sourceEl);
+    lastVideoSourceEl = sourceEl;
+  }
 
   currentModalIndex = (index + visibleVideos.length) % visibleVideos.length;
   const video = visibleVideos[currentModalIndex];
@@ -998,7 +1001,10 @@ function openBookingModal(sourceEl = null) {
     clearTimeout(closeBookingTimer);
     closeBookingTimer = null;
   }
-  if (sourceEl) lastBookingSourceEl = sourceEl;
+  if (sourceEl) {
+    clearFisheyeVars(sourceEl);
+    lastBookingSourceEl = sourceEl;
+  }
   const dialog = bookingModal.querySelector('.modal__dialog');
 
   if (bookingModalPlanBadge) {
@@ -1199,6 +1205,174 @@ modalBookBtn.addEventListener('click', () => {
   selectPlanAndScroll(tier, modalBookBtn);
 });
 
+function clearFisheyeVars(el) {
+  if (!el) return;
+  el.style.removeProperty('--fish-scale');
+  el.style.removeProperty('--fish-x');
+  el.style.removeProperty('--fish-y');
+  el.style.removeProperty('--fish-z');
+}
+
+function attachFisheyeDock(container, itemSelector, options = {}) {
+  if (!container || !window.matchMedia('(hover: hover)').matches) return;
+  const {
+    axis = 'x',
+    scrollAware = false,
+    maxScale = 1.12,
+    maxLift = 5,
+    maxPush = 6,
+    radius = 200
+  } = options;
+
+  let rafId = null;
+  let pointerClientX = null;
+  let pointerClientY = null;
+
+  const reset = () => {
+    container.classList.remove('is-dock-tracking');
+    container.querySelectorAll(itemSelector).forEach(clearFisheyeVars);
+  };
+
+  const update = () => {
+    rafId = null;
+    if (pointerClientX === null || window.innerWidth <= 640) {
+      reset();
+      return;
+    }
+    const items = Array.from(container.querySelectorAll(itemSelector));
+    if (!items.length) return;
+    const containerRect = container.getBoundingClientRect();
+    container.classList.add('is-dock-tracking');
+
+    items.forEach((item) => {
+      if (item.disabled || item.offsetParent === null) {
+        clearFisheyeVars(item);
+        return;
+      }
+      const rect = item.getBoundingClientRect();
+      // Compensate for current transform offset using resting offsetWidth/offsetLeft when scrollAware
+      const centerX = scrollAware
+        ? containerRect.left + (item.offsetLeft - container.scrollLeft) + item.offsetWidth / 2
+        : rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      const dx = centerX - pointerClientX;
+      const dy = centerY - pointerClientY;
+      const dist = axis === 'y'
+        ? Math.abs(dy)
+        : axis === 'xy'
+          ? Math.hypot(dx, dy)
+          : Math.abs(dx);
+      const norm = Math.min(1, dist / radius);
+      const influence = 0.5 * (Math.cos(norm * Math.PI) + 1);
+
+      const scale = 1 + influence * (maxScale - 1);
+      const liftY = -(influence * maxLift);
+      const pushX = (axis === 'y' || norm < 0.08) ? 0 : Math.sign(dx) * Math.sin(norm * Math.PI) * maxPush;
+      const z = influence > 0.6 ? 5 : influence > 0.2 ? 3 : 1;
+
+      item.style.setProperty('--fish-scale', scale.toFixed(4));
+      item.style.setProperty('--fish-y', `${liftY.toFixed(2)}px`);
+      item.style.setProperty('--fish-x', `${pushX.toFixed(2)}px`);
+      item.style.setProperty('--fish-z', String(z));
+    });
+  };
+
+  container.addEventListener('mousemove', (e) => {
+    pointerClientX = e.clientX;
+    pointerClientY = e.clientY;
+    if (!rafId) rafId = requestAnimationFrame(update);
+  });
+
+  if (scrollAware) {
+    container.addEventListener('scroll', () => {
+      if (pointerClientX !== null && !rafId) rafId = requestAnimationFrame(update);
+    });
+  }
+
+  container.addEventListener('mouseleave', () => {
+    pointerClientX = null;
+    pointerClientY = null;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    reset();
+  });
+
+  container.addEventListener('click', (e) => {
+    const clicked = e.target.closest(itemSelector);
+    if (clicked) clearFisheyeVars(clicked);
+  });
+}
+
+function attachSingleFisheye(el, options = {}) {
+  if (!el || !window.matchMedia('(hover: hover)').matches) return;
+  const { maxScale = 1.09, liftY = 4, pullStrength = 0.08 } = options;
+
+  el.addEventListener('mousemove', (e) => {
+    if (el.disabled || window.innerWidth <= 640) {
+      clearFisheyeVars(el);
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    const ox = (e.clientX - (rect.left + rect.width / 2)) * pullStrength;
+    const oy = (e.clientY - (rect.top + rect.height / 2)) * pullStrength - liftY;
+    el.style.setProperty('--fish-scale', String(maxScale));
+    el.style.setProperty('--fish-x', `${ox.toFixed(2)}px`);
+    el.style.setProperty('--fish-y', `${oy.toFixed(2)}px`);
+    el.style.setProperty('--fish-z', '4');
+  });
+
+  el.addEventListener('mouseleave', () => clearFisheyeVars(el));
+}
+
+function initAllFisheyeEffects() {
+  attachFisheyeDock(document.querySelector('.nav-links'), 'a', {
+    maxScale: 1.18, maxLift: 5, maxPush: 6, radius: 190
+  });
+  attachFisheyeDock(document.querySelector('.navbar__actions'), '.btn', {
+    maxScale: 1.13, maxLift: 5, maxPush: 7, radius: 220
+  });
+  attachFisheyeDock(document.querySelector('.hero__cta'), '.btn', {
+    maxScale: 1.11, maxLift: 6, maxPush: 7, radius: 230
+  });
+  document.querySelectorAll('.rate-card__actions').forEach((group) => {
+    attachFisheyeDock(group, '.btn', {
+      axis: 'y', maxScale: 1.045, maxLift: 3, maxPush: 0, radius: 140
+    });
+  });
+  attachFisheyeDock(document.querySelector('.footer__links'), 'a', {
+    maxScale: 1.18, maxLift: 5, maxPush: 7, radius: 220
+  });
+  attachFisheyeDock(upNextQueue, '.upnext-item', {
+    scrollAware: true, maxScale: 1.08, maxLift: 6, maxPush: 7, radius: 230
+  });
+  attachFisheyeDock(document.querySelector('.modal__cta'), '.btn, a, button', {
+    maxScale: 1.11, maxLift: 5, maxPush: 6, radius: 190
+  });
+  attachFisheyeDock(document.querySelector('.scanner-box__actions'), 'a, button', {
+    maxScale: 1.12, maxLift: 4, maxPush: 5, radius: 160
+  });
+
+  // Standalone clickable controls with magnetic fisheye pop
+  attachSingleFisheye(document.querySelector('.brand'), { maxScale: 1.07, liftY: 3, pullStrength: 0.06 });
+  attachSingleFisheye(spotlightCard, { maxScale: 1.035, liftY: 6, pullStrength: 0.03 });
+  attachSingleFisheye(revealBookingFormBtn, { maxScale: 1.04, liftY: 4, pullStrength: 0.04 });
+  attachSingleFisheye(folderStageMinimize, { maxScale: 1.28, liftY: 2, pullStrength: 0.14 });
+  attachSingleFisheye(stagePrev, { maxScale: 1.2, liftY: 0, pullStrength: 0.12 });
+  attachSingleFisheye(stageNext, { maxScale: 1.2, liftY: 0, pullStrength: 0.12 });
+  attachSingleFisheye(modalClose, { maxScale: 1.22, liftY: 2, pullStrength: 0.12 });
+  attachSingleFisheye(bookingModalClose, { maxScale: 1.22, liftY: 2, pullStrength: 0.12 });
+  attachSingleFisheye(leadSubmitBtn, { maxScale: 1.04, liftY: 4, pullStrength: 0.04 });
+  attachSingleFisheye(document.getElementById('whatsappRedirectBtn'), { maxScale: 1.04, liftY: 4, pullStrength: 0.04 });
+
+  document.querySelectorAll('.section-header .btn, [data-select-package]').forEach((el) => {
+    attachSingleFisheye(el, { maxScale: 1.1, liftY: 5, pullStrength: 0.07 });
+  });
+}
+
 // Initialize
 renderVideos('all');
 updateQuote();
+initAllFisheyeEffects();
