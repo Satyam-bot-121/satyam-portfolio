@@ -925,12 +925,6 @@ let currentQuoteText = {
   urgent: false
 };
 
-const scannerAdvanceAmount = document.getElementById('scannerAdvanceAmount');
-const leadPaidAmountText = document.getElementById('leadPaidAmountText');
-const upiDeepLink = document.getElementById('upiDeepLink');
-const copyUpiBtn = document.getElementById('copyUpiBtn');
-const UPI_ID = '8817021023@upi';
-
 function updateQuote() {
   const planKey = quotePlan.value;
   const plan = PLAN_CONFIG[planKey];
@@ -957,11 +951,6 @@ function updateQuote() {
   summaryTotal.textContent = totalFormatted;
   summaryAdvance.textContent = advanceFormatted;
   summaryBalance.textContent = `₹${balance.toLocaleString('en-IN')}${plusSuffix}`;
-  if (scannerAdvanceAmount) scannerAdvanceAmount.textContent = advanceFormatted;
-  if (leadPaidAmountText) leadPaidAmountText.textContent = advanceFormatted;
-  if (upiDeepLink) {
-    upiDeepLink.href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent('Satyam Singh')}&am=${advance}&cu=INR&tn=${encodeURIComponent('SatyamEditz 50% Advance')}`;
-  }
 
   const parts = [plan.isPackage ? plan.label : `${plan.label} × ${qty}`];
   if (extraRev > 0) parts.push(`${extraRev} extra revision(s)`);
@@ -984,8 +973,6 @@ const leadError = document.getElementById('leadError');
 const leadSubmitBtn = document.getElementById('leadSubmitBtn');
 const leadUnlocked = document.getElementById('leadUnlocked');
 const leadMathQuestion = document.getElementById('leadMathQuestion');
-const leadUtrInput = document.getElementById('leadUtr');
-const leadPaidCheck = document.getElementById('leadPaidCheck');
 
 const bookingModal = document.getElementById('bookingModal');
 const bookingModalBackdrop = document.getElementById('bookingModalBackdrop');
@@ -1008,7 +995,7 @@ function openBookingModal(sourceEl = null) {
   const dialog = bookingModal.querySelector('.modal__dialog');
 
   if (bookingModalPlanBadge) {
-    bookingModalPlanBadge.textContent = `${currentQuoteText.plan} • ${currentQuoteText.advance} Advance`;
+    bookingModalPlanBadge.textContent = `${currentQuoteText.plan} • ${currentQuoteText.total}`;
   }
   bookingModal.classList.remove('is-closing');
   bookingModal.classList.add('is-open');
@@ -1087,47 +1074,10 @@ if (leadMathQuestion) {
   leadMathQuestion.textContent = `${mathA} + ${mathB}`;
 }
 
-function syncLeadSubmitGate() {
-  if (!leadSubmitBtn || !leadUtrInput || !leadPaidCheck) return;
-  const utrValid = /^[a-zA-Z0-9]{8,}$/.test(leadUtrInput.value.trim());
-  const ready = utrValid && leadPaidCheck.checked;
-  leadSubmitBtn.disabled = !ready;
-  leadSubmitBtn.textContent = ready
-    ? 'Verify & Continue to WhatsApp'
-    : 'Pay 50% Advance to Unlock Submit';
-}
-
-if (copyUpiBtn) {
-  copyUpiBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(UPI_ID);
-      copyUpiBtn.textContent = 'Copied!';
-      setTimeout(() => {
-        copyUpiBtn.textContent = 'Copy UPI ID';
-      }, 1800);
-    } catch (_) {
-      copyUpiBtn.textContent = UPI_ID;
-    }
-  });
-}
-
-if (leadUtrInput && leadPaidCheck) {
-  leadUtrInput.addEventListener('input', syncLeadSubmitGate);
-  leadPaidCheck.addEventListener('change', syncLeadSubmitGate);
-  syncLeadSubmitGate();
-}
-
 if (leadForm) {
   leadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     leadError.hidden = true;
-
-    const utr = leadUtrInput.value.trim();
-    if (!leadPaidCheck.checked || !/^[a-zA-Z0-9]{8,}$/.test(utr)) {
-      leadError.textContent = 'Please pay the 50% advance via the scanner and enter a valid UPI UTR / Transaction ID (min 8 characters).';
-      leadError.hidden = false;
-      return;
-    }
 
     const payload = {
       name: document.getElementById('leadName').value.trim(),
@@ -1139,8 +1089,6 @@ if (leadForm) {
       mathA,
       mathB,
       mathAnswer: document.getElementById('leadMath').value.trim(),
-      utr,
-      paidConfirmed: leadPaidCheck.checked,
       plan: currentQuoteText.plan,
       reels: currentQuoteText.reels,
       total: currentQuoteText.total,
@@ -1175,7 +1123,8 @@ if (leadForm) {
       leadError.textContent = err.message;
       leadError.hidden = false;
     } finally {
-      syncLeadSubmitGate();
+      leadSubmitBtn.disabled = false;
+      leadSubmitBtn.textContent = 'Submit & Continue to WhatsApp';
     }
   });
 }
@@ -1350,9 +1299,6 @@ function initAllFisheyeEffects() {
   });
   attachFisheyeDock(document.querySelector('.modal__cta'), '.btn, a, button', {
     maxScale: 1.11, maxLift: 5, maxPush: 6, radius: 190
-  });
-  attachFisheyeDock(document.querySelector('.scanner-box__actions'), 'a, button', {
-    maxScale: 1.12, maxLift: 4, maxPush: 5, radius: 160
   });
 
   // Standalone clickable controls with magnetic fisheye pop

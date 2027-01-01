@@ -21,20 +21,12 @@ module.exports = async (req, res) => {
   const urgent = body.urgent ? 'Yes (+30%)' : 'No';
   const footageLink = String(body.footageLink || '').trim();
   const brief = String(body.brief || '').trim();
-  const utr = String(body.utr || '').trim();
-  const paidConfirmed = Boolean(body.paidConfirmed);
   const mathA = Number(body.mathA);
   const mathB = Number(body.mathB);
   const mathAnswer = Number(body.mathAnswer);
 
   const digitsOnly = phone.replace(/\D/g, '');
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const utrOk = /^[a-zA-Z0-9]{8,}$/.test(utr);
-
-  if (!paidConfirmed || !utrOk) {
-    res.status(400).json({ error: '50% advance payment and a valid UPI UTR / Transaction ID (min 8 chars) are required before submitting.' });
-    return;
-  }
 
   if (name.length < 2) {
     res.status(400).json({ error: 'Please enter your full name.' });
@@ -76,8 +68,7 @@ module.exports = async (req, res) => {
           urgent,
           footageLink: footageLink || 'Not provided yet',
           brief,
-          utr,
-          status: 'Advance Paid (Verify UTR)'
+          status: 'New Booking Inquiry'
         })
       });
       savedToSheet = sheetRes.ok;
@@ -87,11 +78,10 @@ module.exports = async (req, res) => {
   }
 
   const waText = encodeURIComponent(
-    `Hi Satyam! 👋 I've completed the 50% advance payment and submitted my project inquiry on SatyamEditz.\n\n` +
+    `Hi Satyam! 👋 I've submitted my project inquiry on SatyamEditz.\n\n` +
     `• Name: ${name}\n` +
     `• Plan: ${plan}\n` +
     `• Estimated Total: ${total}\n` +
-    `• 50% Advance UTR: ${utr}\n` +
     (footageLink ? `• Footage Link: ${footageLink}\n` : '') +
     `• Brief: ${brief}\n\n` +
     `Looking forward to working with you!`
